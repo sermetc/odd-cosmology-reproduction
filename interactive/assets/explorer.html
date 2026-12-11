@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cosmological trajectories</title><link rel="stylesheet" href="/assets/layout.css"></head>
+<body><main><header><p>O(D,D)-complete cosmology</p><h1>Cosmological trajectories</h1></header>
+<nav aria-label="Plot selection"><button data-view="base" aria-pressed="true">Flux plane</button><button data-view="vacuum" aria-pressed="false">Vacuum plane</button><button data-view="history" aria-pressed="false">Flat histories</button></nav>
+<section id="base"><h2>Vacuum with magnetic flux</h2><p>Click to launch an orbit. Compare nearby starting points or hover to probe the local flow.</p>
+<div class="bar"><button data-action="near-vminus">Straddle V₋</button><button data-action="flat-lower">Flat lower branch</button><button data-action="closed-drop">Closed orbit</button><button data-action="clear">Clear paths</button></div><div class="canvas" id="base-canvas"></div></section>
+<section id="vacuum" hidden><h2>Flux-free vacuum plane</h2><p>Click to launch an orbit at Ωₕ = 0. The flux-lift preset projects a three-dimensional orbit onto this plane.</p>
+<div class="bar"><button data-action="open-l5">Open orbit</button><button data-action="skim-l4">Pass near L4</button><button data-action="flux-3d">3D flux lift</button><button data-action="clear">Clear paths</button></div><div class="canvas" id="vacuum-canvas"></div></section>
+<section id="history" hidden><h2>Flat-universe histories</h2><p>Set the initial state at N = −20. Move across either chart to inspect both histories at the same expansion.</p>
+<div class="bar controls"><label>Initial velocity x <input type="range" id="velocity" min="-3" max="4" step=".05" value="-1.5"><output for="velocity">−1.50</output></label><label>Initial flux Ωₕ <input type="range" id="flux" min="0" max=".9" step=".05" value="0"><output for="flux">0.00</output></label></div>
+<p id="history-status" role="status"></p><div id="histories"></div><label id="clock">Expansion N <input id="time" type="range" min="0" max="640" value="400"></label><p id="readout"></p></section>
+</main><script src="/assets/streamlines.js"></script><script src="/assets/portraits.js"></script><script src="/assets/histories.js"></script></body></html>

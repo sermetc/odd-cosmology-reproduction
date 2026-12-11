@@ -25,10 +25,10 @@ python interactive/explore.py
 
 Open [the local explorer](http://127.0.0.1:8050) in your browser. Press Ctrl+C in the terminal to stop it.
 
-- **Phase portraits.** Choose the base flux plane or the flux-free vacuum plane. Click anywhere in the plotted physical domain to set the initial state. The teal curve follows the flow forward and the orange curve traces it backward. Each branch stops at the edge of the portrait or after eight e-folds. Hover for coordinates and elapsed e-folds, drag to zoom, and double-click to reset.
-- **Flat histories.** Adjust the initial dilaton velocity and flux density at `N = −20` to recompute the velocity and density curves through `N = 12`. Set both controls to zero to recover the general-relativistic reference, or set the velocity to 3 to explore the upper flat sheet. Click legend entries to hide or restore individual curves.
+- **Flux plane and vacuum plane.** Hover to probe the flow direction and curvature. Click several initial states to overlay trajectories. Solid paths run forward, dashed paths run backward, and moving dots indicate direction. Use **Straddle V₋** to compare seeds on opposite sides of the flat boundary, or **3D flux lift** to see a nonzero-flux orbit projected onto the vacuum plane. **Clear paths** removes your launches from the selected plane.
+- **Flat histories.** Adjust the initial velocity and flux at `N = −20`. Hover over either graph or use the expansion slider to read both graphs at the same e-fold. Toggle individual density curves in the legend. Zero initial velocity and flux recover the general-relativistic reference.
 
-The app runs on your computer. It uses the same phase-plane equations and flat-orbit solver as the batch calculations.
+The SVG phase portraits adapt the authors’ [stringy-gravity interactive plots](https://sermet.me/stringy-gravity/). Their browser-side RK4 integration follows the normalized vector field to show orbit geometry. Animation speed is illustrative, and a reported equilibrium indicates entry into its numerical neighborhood. The history curves use the batch calculation’s SciPy solver in e-fold time.
 
 ## Reproduce and verify
 
