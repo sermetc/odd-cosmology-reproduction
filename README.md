@@ -16,15 +16,19 @@ python -m pip install -r requirements.txt
 
 ## Interactive trajectory explorer
 
-After installing the Python dependencies, launch the desktop app from the repository root.
+From the repository root, activate the virtual environment and run
 
 ```sh
+python -m pip install -r interactive/requirements.txt
 python interactive/explore.py
 ```
 
-Click either slider to change the initial dilaton velocity or flux density at `N = −20`. The app uses the same solver as the batch analysis and plots the velocity and four density parameters through `N = 12`. Dashed lines show the general-relativistic (GR) reference. The readout below the sliders gives the final velocity, dilaton displacement and vacuum density parameter.
+Open [the local explorer](http://127.0.0.1:8050) in your browser. Press Ctrl+C in the terminal to stop it.
 
-Try setting both sliders to zero to recover the GR reference, then set the velocity to 3 to explore the upper flat sheet. If a combination gives a nonpositive ordinary density, the app displays the allowed velocity ranges. The explorer needs a graphical Matplotlib backend (such as TkAgg or macOS) and uses Matplotlib's built-in text rendering, so you can run it without TeX.
+- **Phase portraits.** Choose the base flux plane or the flux-free vacuum plane. Click anywhere in the plotted physical domain to set the initial state. The teal curve follows the flow forward and the orange curve traces it backward. Each branch stops at the edge of the portrait or after eight e-folds. Hover for coordinates and elapsed e-folds, drag to zoom, and double-click to reset.
+- **Flat histories.** Adjust the initial dilaton velocity and flux density at `N = −20` to recompute the velocity and density curves through `N = 12`. Set both controls to zero to recover the general-relativistic reference, or set the velocity to 3 to explore the upper flat sheet. Click legend entries to hide or restore individual curves.
+
+The app runs on your computer. It uses the same phase-plane equations and flat-orbit solver as the batch calculations.
 
 ## Reproduce and verify
 

@@ -19,7 +19,7 @@ INVENTORY-SUMMARY.tex: $(TABLES) FINITE-BRANCH-LEDGER.json COMPACTIFIED-BOUNDARY
 COMPACTIFIED-BOUNDARY-SUMMARY.tex: INVENTORY-SUMMARY.tex
 	@test -f $@ || $(PYTHON) $(TABLES)
 
-figures/phase-portraits.pdf: $(CODE)/generate_phase_portraits.py paper.mplstyle
+figures/phase-portraits.pdf: $(CODE)/generate_phase_portraits.py $(CODE)/phase_fields.py paper.mplstyle
 	$(PYTHON) $<
 FULL-SYSTEM-ORBITS.json: $(ORBIT) $(CODE)/flat_orbit.py $(CODE)/flat_history_diagnostics.py paper.mplstyle
 	$(PYTHON) $<

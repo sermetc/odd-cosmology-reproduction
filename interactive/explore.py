@@ -1,78 +1,97 @@
-"""Desktop explorer for the flat-universe trajectories."""
+"""Run the Plotly trajectory explorer on the loopback interface."""
 
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-from matplotlib.widgets import Slider
+import numpy as np
+import plotly.graph_objects as go
+from dash import Dash, Input, Output, dcc, html
+from plotly.subplots import make_subplots
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
-from flat_orbit import N0, N1, Orbit, flat_budget, gr_fractions, sheet_edge
+from flat_orbit import N1, Orbit, flat_budget, gr_fractions, sheet_edge
+from phase import XMAX, XMIN, YMAX, portrait
+
+app = Dash(__name__, title="Cosmology explorer")
+config = {"displaylogo": False, "responsive": True, "scrollZoom": True}
 
 
-class Explorer:
-    def __init__(self):
-        self.figure, (self.velocity, self.densities) = plt.subplots(
-            2, 1, sharex=True, figsize=(9, 7)
-        )
-        self.figure.canvas.manager.set_window_title("Flat-universe explorer")
-        self.figure.subplots_adjust(left=.14, right=.96, top=.90, bottom=.31, hspace=.25)
-        self.figure.suptitle("Flat-universe evolution", fontsize=19)
-        self.velocity.set_ylabel("Dilaton velocity  x")
-        self.densities.set_ylabel("Density parameter  Ω")
-        self.densities.set_xlabel("Expansion  N = ln(a)")
-        self.velocity.set_xlim(N0, N1)
-        for ax in (self.velocity, self.densities):
-            ax.grid(alpha=.22)
-        self.speed, = self.velocity.plot([], [], color="#175e58", label="Selected trajectory")
-        self.velocity.axhline(0, color="#666666", linestyle="--", label="GR reference")
-        self.velocity.legend(loc="upper right", fontsize=9)
-        self.components = [
-            self.densities.plot([], [], color=color, label=name)[0]
-            for name, color in (("Radiation", "#0072b2"), ("Dust", "#d55e00"),
-                                ("Vacuum", "#00865b"), ("Flux", "#975a9c"))
-        ]
-        self.reference, = self.densities.plot([], [], "--", color="#555555", label="GR dust")
-        self.densities.legend(loc="upper right", ncol=3, fontsize=9)
-        self.x = Slider(self.figure.add_axes([.24, .18, .60, .03]), "Initial x",
-                        -3, 4, valinit=-1.5, valstep=.05, dragging=False)
-        self.h = Slider(self.figure.add_axes([.24, .12, .60, .03]), "Initial flux Ωₕ",
-                        0, .9, valinit=0, valstep=.05, dragging=False)
-        self.status = self.figure.text(.14, .035, "", fontsize=10)
-        self.x.on_changed(self.update)
-        self.h.on_changed(self.update)
-        self.update()
+def style(fig, key):
+    fig.update_layout(template="plotly_white", uirevision=key, height=540,
+                      margin=dict(l=62, r=25, t=25, b=85), font=dict(family="system-ui", size=13),
+                      legend=dict(orientation="h", y=-.16), paper_bgcolor="white")
+    fig.update_xaxes(gridcolor="#e8edef")
+    fig.update_yaxes(gridcolor="#e8edef")
+    return fig
 
-    def update(self, _value=None):
-        x, h = self.x.val, self.h.val
-        if flat_budget(x, h) <= 0:
-            edge = sheet_edge(h)
-            self.clear(f"No positive ordinary density at these settings. Choose x < {edge:.4f} or x > {3-edge:.4f}.")
-        else:
-            try:
-                orbit = Orbit(x, h)
-            except (AssertionError, ValueError, FloatingPointError, RuntimeError):
-                self.clear("Integration failed at these settings. Choose another initial condition.")
-            else:
-                self.speed.set_data(orbit.N, orbit.x)
-                for line, values in zip(self.components, (orbit.r, orbit.m, orbit.L, orbit.h)):
-                    line.set_data(orbit.N, values)
-                self.reference.set_data(orbit.N, gr_fractions(orbit.N)[1])
-                for axis in (self.velocity, self.densities):
-                    axis.relim()
-                    axis.autoscale_view(scalex=False)
-                self.status.set_text(
-                    f"At N = {N1:g}     x = {orbit.x[-1]:.4g}     "
-                    f"Δφ = {orbit.delta_phi:.4g}     ΩΛ = {orbit.L[-1]:.4g}"
-                )
-        self.figure.canvas.draw_idle()
 
-    def clear(self, message):
-        for line in (self.speed, *self.components, self.reference):
-            line.set_data([], [])
-        self.status.set_text(message)
+app.layout = html.Main([
+    html.Header([html.P("O(D,D)-complete cosmology"), html.H1("Trajectory explorer")]),
+    dcc.Store(id="seed", data=[.36, .42]),
+    dcc.Tabs(id="view", value="phase", children=[
+        dcc.Tab(label="Phase portraits", value="phase"), dcc.Tab(label="Flat histories", value="flat")
+    ]),
+    html.Section(id="phase-panel", children=[
+        html.Aside([html.H2("Invariant plane"),
+                    dcc.RadioItems(id="plane", options=[
+                        {"label":"Base system · flux density", "value":"flux"},
+                        {"label":"Flux-free · vacuum density", "value":"vacuum"}], value="flux"),
+                    html.P("Click inside the portrait to integrate through that point. Drag to zoom and double-click to reset."),
+                    html.Output(id="phase-status")]),
+        dcc.Graph(id="portrait", config=config)
+    ]),
+    html.Section(id="flat-panel", hidden=True, children=[
+        html.Aside([html.H2("Initial conditions"),
+                    html.Label("Dilaton velocity x", htmlFor="velocity"),
+                    dcc.Slider(-3, 4, .05, value=-1.5, id="velocity", marks={-3:"−3",0:"0",4:"4"},
+                               tooltip={"always_visible":True,"placement":"bottom"}),
+                    html.Label("Flux density Ωₕ", htmlFor="flux"),
+                    dcc.Slider(0, .9, .05, value=0, id="flux", marks={0:"0",.9:"0.9"},
+                               tooltip={"always_visible":True,"placement":"bottom"}),
+                    html.P("Set both controls to zero for the general-relativistic reference. Click a legend entry to toggle its curve."),
+                    html.Output(id="flat-status")]),
+        dcc.Graph(id="history", config=config)
+    ])
+])
+
+
+@app.callback(Output("phase-panel","hidden"), Output("flat-panel","hidden"), Input("view","value"))
+def select_view(view):
+    return view != "phase", view != "flat"
+
+
+@app.callback(Output("portrait","figure"), Output("phase-status","children"),
+              Input("plane","value"), Input("seed","data"))
+def phase_view(plane, seed):
+    x, y = seed
+    if not (XMIN <= x <= XMAX and 0 <= y <= YMAX):
+        return style(go.Figure(), plane), "Select a point inside the physical portrait."
+    fig = portrait(plane, (x, y))
+    return style(fig, plane), f"Seed ({x:.4f}, {y:.4f}). Each branch runs up to 8 e-folds or stops at the portrait boundary."
+
+
+@app.callback(Output("history","figure"), Output("flat-status","children"),
+              Input("velocity","value"), Input("flux","value"))
+def flat_view(x, h):
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=.12)
+    if flat_budget(x, h) <= 0:
+        edge = sheet_edge(h)
+        return style(fig, "invalid"), f"Choose x below {edge:.4f} or above {3-edge:.4f} for positive ordinary density."
+    orbit = Orbit(x, h)
+    for row, name, values, color, dashed in [
+        (1,"Velocity",orbit.x,"#006c70",False), (1,"GR velocity",np.zeros_like(orbit.N),"#536578",True),
+        (2,"Radiation",orbit.r,"#276eb6",False), (2,"Dust",orbit.m,"#be5731",False),
+        (2,"Vacuum",orbit.L,"#007d60",False), (2,"Flux",orbit.h,"#954a88",False),
+        (2,"GR dust",gr_fractions(orbit.N)[1],"#536578",True)
+    ]:
+        fig.add_trace(go.Scatter(x=orbit.N, y=values, name=name, mode="lines",
+                                 line=dict(color=color,dash="dash" if dashed else "solid")),row=row,col=1)
+    fig.update_yaxes(title="Velocity  x", row=1,col=1)
+    fig.update_yaxes(title="Density  Ω", row=2,col=1)
+    fig.update_xaxes(title="Expansion  N = ln(a)", row=2,col=1)
+    fig.update_layout(hovermode="x unified")
+    return style(fig, "history"), f"At N = {N1:g}, x = {orbit.x[-1]:.4g}, Δφ = {orbit.delta_phi:.4g}, ΩΛ = {orbit.L[-1]:.4g}."
 
 
 if __name__ == "__main__":
-    explorer = Explorer()
-    plt.show()
+    app.run(host="127.0.0.1", port=8050, debug=False)
