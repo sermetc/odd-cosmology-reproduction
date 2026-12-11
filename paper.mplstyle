@@ -1,0 +1,16 @@
+font.family: serif
+font.size: 9
+axes.labelsize: 9
+axes.titlesize: 9
+xtick.labelsize: 8
+ytick.labelsize: 8
+legend.fontsize: 8
+lines.linewidth: 1.8
+axes.linewidth: 0.7
+grid.linewidth: 0.45
+grid.alpha: 0.35
+savefig.bbox: tight
+savefig.pad_inches: 0.03
+pdf.fonttype: 42
+ps.fonttype: 42
+

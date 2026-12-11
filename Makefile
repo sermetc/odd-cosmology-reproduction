@@ -1,0 +1,39 @@
+PYTHON ?= python3
+CODE = code
+ORBIT = $(CODE)/generate_fullsystem_orbits.py
+TABLES = $(CODE)/generate_tables.py
+FIGS = figures/phase-portraits.pdf figures/full-system-orbits.pdf
+DATA = FINITE-BRANCH-LEDGER.json COMPACTIFIED-BOUNDARY-LEDGER.json BACKGROUND-TRAJECTORY.json FULL-SYSTEM-ORBITS.json
+
+.PHONY: all verify
+.DELETE_ON_ERROR:
+all: $(DATA) $(FIGS) INVENTORY-SUMMARY.tex COMPACTIFIED-BOUNDARY-SUMMARY.tex
+
+FINITE-BRANCH-LEDGER.json: $(CODE)/certify_finite_inventory.py $(CODE)/classify_single_extensions.py $(CODE)/classify_multi_extensions.py
+	$(PYTHON) $<
+COMPACTIFIED-BOUNDARY-LEDGER.json: $(CODE)/check_compactified_source_points.py
+	$(PYTHON) $<
+
+INVENTORY-SUMMARY.tex: $(TABLES) FINITE-BRANCH-LEDGER.json COMPACTIFIED-BOUNDARY-LEDGER.json
+	$(PYTHON) $<
+COMPACTIFIED-BOUNDARY-SUMMARY.tex: INVENTORY-SUMMARY.tex
+	@test -f $@ || $(PYTHON) $(TABLES)
+
+figures/phase-portraits.pdf: $(CODE)/generate_phase_portraits.py paper.mplstyle
+	$(PYTHON) $<
+FULL-SYSTEM-ORBITS.json: $(ORBIT) $(CODE)/flat_history_diagnostics.py paper.mplstyle
+	$(PYTHON) $<
+figures/full-system-orbits.pdf: FULL-SYSTEM-ORBITS.json
+	@test -f $@ || $(PYTHON) $(ORBIT)
+
+BACKGROUND-TRAJECTORY.json: $(CODE)/generate_background_trajectory.py
+	$(PYTHON) $<
+
+verify: $(DATA)
+	$(PYTHON) $(CODE)/check_equilibrium_classification.py
+	$(PYTHON) $(CODE)/check_bounce_remark.py
+	$(PYTHON) $(CODE)/check_literature_overlap.py
+	$(PYTHON) $(CODE)/check_flat_endpoints.py
+	$(PYTHON) $(CODE)/check_flat_density_bounds.py
+	$(PYTHON) $(CODE)/check_boundary_stability.py
+

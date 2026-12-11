@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+tmp/
+figures/
+/*.json
+/*.tex
+.DS_Store
