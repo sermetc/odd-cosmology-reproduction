@@ -26,7 +26,7 @@ python interactive/explore.py
 Open the local URL printed beside `Running on` in your terminal. Each launch automatically gets an available port, so you can run multiple copies at once. Press Ctrl+C in that terminal to stop its copy.
 
 - **Flux plane and vacuum plane.** Hover to probe the flow direction and curvature. Click several initial states to overlay trajectories. Solid paths run forward, dashed paths run backward, and moving dots indicate direction. Use **Straddle V₋** to compare seeds on opposite sides of the flat boundary, or **3D flux lift** to see a nonzero-flux orbit projected onto the vacuum plane. **Clear paths** removes your launches from the selected plane.
-- **Flat histories.** Adjust the initial velocity and flux at `N = −20`. Hover over either graph or use the expansion slider to read both graphs at the same e-fold. Toggle individual density curves in the legend. Zero initial velocity and flux recover the general-relativistic reference.
+- **Flat histories.** Choose the lower or upper flat sheet. The velocity slider follows the allowed range as you change the initial flux. Adjust the initial state at `N = −20`. Hover over either graph or use the expansion slider to read both graphs at the same e-fold. Toggle individual density curves in the legend. Zero initial velocity and flux recover the general-relativistic reference.
 
 The SVG phase portraits adapt the authors’ [stringy-gravity interactive plots](https://sermet.me/stringy-gravity/). Their browser-side RK4 integration follows the normalized vector field to show orbit geometry. Animation speed is illustrative, and a reported equilibrium indicates entry into its numerical neighborhood. The history curves use the batch calculation’s SciPy solver in e-fold time.
 

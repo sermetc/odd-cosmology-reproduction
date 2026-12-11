@@ -5,6 +5,7 @@ const names = {velocity:"Velocity", zero:"GR velocity", radiation:"Radiation", d
     vacuum:"Vacuum", flux:"Flux", reference:"GR dust"};
 let data, requestId = 0;
 const cursors = [];
+const markers = [];
 const hiddenSeries = new Set();
 
 function svgElement(tag, attributes, parent, text) {
@@ -22,6 +23,10 @@ function scrub(index) {
     for (const cursor of cursors) {
         cursor.setAttribute("x1", x);
         cursor.setAttribute("x2", x);
+    }
+    for (const {dot, key, project} of markers) {
+        dot.setAttribute("cx", x);
+        dot.setAttribute("cy", project(data[key][index]));
     }
     byId("readout").textContent = [
         ["N", data.n], ["x", data.velocity], ["Δφ", data.phi], ["Ωᵣ", data.radiation],
@@ -48,6 +53,7 @@ function chart(title, keys) {
     for (const n of [-20,-12,-4,4,12])
         svgElement("text",{x:56+(n+20)*12.5,y:222,"text-anchor":"middle","font-size":12},svg,n);
     svgElement("text",{x:255,y:241,"text-anchor":"middle","font-size":12},svg,"Expansion N");
+    const cursorLayer = svgElement("g", {"pointer-events":"none"}, svg);
     const legend = document.createElement("div");
     legend.className = "legend";
     figure.append(legend);
@@ -56,6 +62,8 @@ function chart(title, keys) {
             const d = data[key].map((v,i) => (i ? "L" : "M") + (56+i*400/(data.n.length-1)).toFixed(2)+" "+py(v).toFixed(2)).join(" ");
             svgElement("path",{d,fill:"none",stroke:palette[key],"stroke-width":2.3,
                 "stroke-dasharray":key==="reference" || key==="zero" ? "5 4":"none"},svg);
+            const dot = svgElement("circle", {r:3.8,fill:palette[key],stroke:"white","stroke-width":1.5},cursorLayer);
+            markers.push({dot, key, project:py});
         }
         const label = document.createElement("label"), toggle = document.createElement("input");
         toggle.type = "checkbox";
@@ -67,6 +75,7 @@ function chart(title, keys) {
         label.append(toggle,names[key]); label.style.color=palette[key]; legend.append(label);
     }
     cursors.push(svgElement("line",{y1:24,y2:202,stroke:"#111318","stroke-dasharray":"3 3"},svg));
+    svg.append(cursorLayer);
     svg.onpointermove = event => {
         const pt = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
         scrub(Math.round(Math.max(0,Math.min(1,(pt.x-56)/400))*(data.n.length-1)));
@@ -76,6 +85,7 @@ function chart(title, keys) {
 function draw() {
     byId("histories").replaceChildren();
     cursors.length=0;
+    markers.length=0;
     chart("Dilaton velocity x", ["velocity","zero"]);
     chart("Density parameters Ω", ["radiation","dust","vacuum","flux","reference"]);
     scrub(Number(byId("time").value));
@@ -110,9 +120,39 @@ for (const tab of document.querySelectorAll("[data-view]")) tab.onclick=() => {
     }
     if(tab.dataset.view==="history" && !data) updateHistory();
 };
-for (const name of ["velocity","flux"]) {
-    const slider=byId(name);
-    slider.oninput=() => { slider.nextElementSibling.value=Number(slider.value).toFixed(2); };
-    slider.onchange=updateHistory;
+// Keep the 0.05-spaced slider strictly inside the chosen physical sheet.
+function constrainVelocity() {
+    const slider = byId("velocity");
+    const previous = Number(slider.value);
+    const lowerEdge = (3 - Math.sqrt(3 + 6 * Number(byId("flux").value))) / 2;
+    const upper = byId("sheet").value === "upper";
+    const min = upper ? (Math.floor((3 - lowerEdge) * 20) + 1) / 20 : -3;
+    const max = upper ? 4 : (Math.ceil(lowerEdge * 20) - 1) / 20;
+    slider.max = max;
+    slider.min = min;
+    slider.value = Math.max(min, Math.min(max, previous));
+    slider.nextElementSibling.value = Number(slider.value).toFixed(2);
 }
-byId("time").oninput=event => scrub(Number(event.target.value));
+
+let refreshTimer;
+function scheduleHistory() {
+    // Invalidate any outstanding response as soon as the inputs change.
+    ++requestId;
+    clearTimeout(refreshTimer);
+    byId("history-status").textContent = "Computing trajectory…";
+    refreshTimer = setTimeout(updateHistory, 100);
+}
+
+byId("sheet").onchange = () => {
+    constrainVelocity();
+    scheduleHistory();
+};
+for (const name of ["velocity", "flux"]) {
+    const slider = byId(name);
+    slider.oninput = () => {
+        slider.nextElementSibling.value = Number(slider.value).toFixed(2);
+        if (name === "flux") constrainVelocity();
+        scheduleHistory();
+    };
+}
+byId("time").oninput = event => scrub(Number(event.target.value));
