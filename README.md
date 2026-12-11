@@ -14,6 +14,18 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+## Interactive trajectory explorer
+
+After installing the Python dependencies, launch the desktop app from the repository root.
+
+```sh
+python interactive/explore.py
+```
+
+Click either slider to change the initial dilaton velocity or flux density at `N = −20`. The app uses the same solver as the batch analysis and plots the velocity and four density parameters through `N = 12`. Dashed lines show the general-relativistic (GR) reference. The readout below the sliders gives the final velocity, dilaton displacement and vacuum density parameter.
+
+Try setting both sliders to zero to recover the GR reference, then set the velocity to 3 to explore the upper flat sheet. If a combination gives a nonpositive ordinary density, the app displays the allowed velocity ranges. The explorer needs a graphical Matplotlib backend (such as TkAgg or macOS) and uses Matplotlib's built-in text rendering, so you can run it without TeX.
+
 ## Reproduce and verify
 
 Run both commands from the repository root with the virtual environment active.

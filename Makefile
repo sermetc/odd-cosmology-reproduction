@@ -21,7 +21,7 @@ COMPACTIFIED-BOUNDARY-SUMMARY.tex: INVENTORY-SUMMARY.tex
 
 figures/phase-portraits.pdf: $(CODE)/generate_phase_portraits.py paper.mplstyle
 	$(PYTHON) $<
-FULL-SYSTEM-ORBITS.json: $(ORBIT) $(CODE)/flat_history_diagnostics.py paper.mplstyle
+FULL-SYSTEM-ORBITS.json: $(ORBIT) $(CODE)/flat_orbit.py $(CODE)/flat_history_diagnostics.py paper.mplstyle
 	$(PYTHON) $<
 figures/full-system-orbits.pdf: FULL-SYSTEM-ORBITS.json
 	@test -f $@ || $(PYTHON) $(ORBIT)
