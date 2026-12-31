@@ -2,27 +2,42 @@
 
 This repository contains the calculations behind Figures 1–2 and Tables 4–5. The scripts classify equilibria, integrate flat-universe trajectories and check how flat and open solutions continue through zero expansion. The [interactive explorer](#interactive-trajectory-explorer) lets you choose initial conditions and follow individual trajectories.
 
-Use [v1.0.2](https://github.com/sermetc/odd-cosmology-reproduction/tree/v1.0.2) to reproduce these results. The scripts define all inputs and require no external datasets.
+Use [v1.0.3](https://github.com/sermetc/odd-cosmology-reproduction/tree/v1.0.3) to reproduce these results. The scripts define all inputs and require no external datasets.
 
 ## Install
 
-On Linux or macOS, use Git, GNU Make and Python 3.14 (tested with CPython 3.14.6). To generate the figures, install TeX Live or MacTeX with `latex` on your path. Matplotlib uses LaTeX to typeset the axis labels.
+On Linux or macOS, install Git, GNU Make and **CPython 3.11–3.14** with `venv` and `pip`. We tested the calculations with Python 3.14.6. For the figures, install TeX Live or MacTeX with `latex` on your path.
 
 ```sh
 git clone https://github.com/sermetc/odd-cosmology-reproduction.git
 cd odd-cosmology-reproduction
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+make setup
 ```
+
+Setup prefers Python 3.14, creates or reuses `.venv` and installs prebuilt packages. Make uses that environment automatically. You can keep your usual Python version as the system default.
+
+For a quick test without LaTeX, run `make INVENTORY-SUMMARY.tex`. This generates both equilibrium tables.
+
+### If setup finds Python 3.15
+
+[SciPy 1.16.3](https://pypi.org/project/scipy/1.16.3/#files) has no prebuilt package for Python 3.15. Install a compatible Python alongside it. On macOS with Homebrew, run `brew install python@3.14`. On Linux, install a supported Python and its matching `venv` package.
+
+If an earlier attempt created `.venv` with an incompatible Python, run `deactivate` if it is active. From the repository root, set that environment aside and retry. The first command leaves any existing backup in place.
+
+```sh
+if [ -d .venv ] && [ ! -e .venv-backup ]; then mv .venv .venv-backup; fi
+make setup
+```
+
+If pip reports that no matching distribution is available, check your Python version, platform and package index. Setup uses wheels only, so it will stop before trying to compile SciPy locally.
 
 ## Interactive trajectory explorer
 
-From the repository root, activate the virtual environment and run
+Run these commands from the repository root. This also works as a standalone installation for the explorer without LaTeX.
 
 ```sh
-python -m pip install -r interactive/requirements.txt
-python interactive/explore.py
+make setup-interactive
+.venv/bin/python interactive/explore.py
 ```
 
 Open the local URL printed beside `Running on` in your terminal. Each launch automatically gets an available port, so you can run multiple copies at once. Press Ctrl+C in that terminal to stop its copy.
@@ -34,18 +49,18 @@ The SVG phase portraits adapt the authors’ [stringy-gravity interactive plots]
 
 ## Reproduce and verify
 
-Run both commands from the repository root with the virtual environment active.
+After setup, run both commands from the repository root.
 
 ```sh
-make PYTHON=python all
-make PYTHON=python verify
+make all
+make verify
 ```
 
-The first command generates four JSON files, two LaTeX tables and two PDF figures. The second runs seven verification scripts. Keep Python assertions enabled. To regenerate all outputs after changing parameters, run `make -B PYTHON=python all` and repeat verification.
+The first command generates four JSON files, two LaTeX tables and two PDF figures. The second runs seven verification scripts. Keep Python assertions enabled. To regenerate all outputs after changing parameters, run `make -B all` and repeat verification.
 
 Each verification step has a numbered heading. A ✓ marks a successful check. If a script fails, verification stops and a ✗ identifies the script. Set `NO_COLOR=1` to disable terminal colors. Redirected logs omit color codes automatically.
 
-The final script, [check_continuation.py](code/check_continuation.py), checks curvature identities and 12 cases covering both signs of the Einstein-frame expansion rate, crossings of `H = 0` and asymptotic limits. It also checks the local slopes at `log(1/d) = 50` and `55`. Run it separately with `python code/check_continuation.py`.
+The final script, [check_continuation.py](code/check_continuation.py), checks curvature identities and 12 cases covering both signs of the Einstein-frame expansion rate, crossings of `H = 0` and asymptotic limits. It also checks the local slopes at `log(1/d) = 50` and `55`. Run it separately with `.venv/bin/python code/check_continuation.py`.
 
 ## Read the results
 
@@ -57,7 +72,7 @@ The final script, [check_continuation.py](code/check_continuation.py), checks cu
 | Figure 1 · Phase portraits | `figures/phase-portraits.pdf` | Flow directions and equilibria on two invariant planes. |
 | Figure 2 · Flat-universe evolution | `FULL-SYSTEM-ORBITS.json`, `figures/full-system-orbits.pdf` | The survey follows 128 trajectories, 96 on the lower sheet and 32 on the upper sheet. Panel (d) uses 201 samples per curve and a separate 22-point grid for the slope fit. |
 
-For a smaller first run, use `make PYTHON=python INVENTORY-SUMMARY.tex`. This generates both equilibrium ledgers and their tables without rendering figures. The symbolic calculation starts in [certify_finite_inventory.py](code/certify_finite_inventory.py). The numerical trajectories start in [generate_fullsystem_orbits.py](code/generate_fullsystem_orbits.py).
+The symbolic calculation starts in [certify_finite_inventory.py](code/certify_finite_inventory.py). The numerical trajectories start in [generate_fullsystem_orbits.py](code/generate_fullsystem_orbits.py).
 
 ## Remove the virtual environment
 
@@ -73,4 +88,4 @@ else
 fi
 ```
 
-This removes all packages installed in `.venv`, including the optional explorer dependencies. Your source files, generated results, system Python and other virtual environments remain intact. To recreate the environment, follow the [installation steps](#install).
+This removes all packages installed in `.venv`, including the optional explorer dependencies. Your source files, generated results, system Python and other virtual environments remain intact. If you kept a `.venv-backup` during troubleshooting, it stays in place. Run `make setup` to recreate the environment.

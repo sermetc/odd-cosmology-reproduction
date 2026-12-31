@@ -1,5 +1,5 @@
 # Reproduce Figures 1–2 and Tables 4–5 for flat and open O(D,D) cosmology.
-PYTHON ?= python3
+PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 CODE = code
 ORBIT = $(CODE)/generate_fullsystem_orbits.py
 TABLES = $(CODE)/generate_tables.py
@@ -13,10 +13,16 @@ CHECKS = check_equilibrium_classification.py \
          check_boundary_stability.py \
          check_continuation.py
 
-.PHONY: all verify
+.PHONY: all verify setup setup-interactive
 .DELETE_ON_ERROR:
 all: $(DATA) $(FIGS) INVENTORY-SUMMARY.tex COMPACTIFIED-BOUNDARY-SUMMARY.tex
 	@$(PYTHON) $(CODE)/run_output.py "Outputs ready    4 datasets, 2 figures and 2 tables"
+
+setup:
+	@sh scripts/setup.sh requirements.txt
+
+setup-interactive:
+	@sh scripts/setup.sh interactive/requirements.txt
 
 FINITE-BRANCH-LEDGER.json: $(CODE)/certify_finite_inventory.py $(CODE)/classify_single_extensions.py $(CODE)/classify_multi_extensions.py
 	@$(PYTHON) $<
