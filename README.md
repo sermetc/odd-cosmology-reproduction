@@ -1,5 +1,7 @@
 # Global dynamics of flat and open universes in O(D,D)-complete cosmology
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25831432.svg)](https://doi.org/10.5281/zenodo.25831432)
+
 This repository contains the calculations behind Figures 1–2 and Tables 4–5. The scripts classify equilibria, integrate flat-universe trajectories and check how flat and open solutions continue through zero expansion. The [interactive explorer](#interactive-trajectory-explorer) lets you choose initial conditions and follow individual trajectories.
 
 Use [v1.0.5](https://github.com/sermetc/odd-cosmology-reproduction/tree/v1.0.5) to reproduce these results. The scripts define all inputs and require no external datasets.

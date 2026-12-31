@@ -6,6 +6,8 @@ authors:
   - given-names: Sermet
     family-names: Çağan
 version: "1.0.5"
+date-released: "2026-12-31"
+doi: "10.5281/zenodo.25831432"
 license: MIT
 repository-code: "https://github.com/sermetc/odd-cosmology-reproduction"
 abstract: >-
