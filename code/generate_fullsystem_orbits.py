@@ -123,17 +123,25 @@ def main() -> None:
     slope_h = decay_slope(weak_flux.N, weak_flux.h)
     assert abs(slope_x + 1) < 0.05 and abs(slope_h + 2) < 0.05, (slope_x, slope_h)
 
-    report.info("Sampling the four displacement curves near the sheet edge...")
     # 4. Net dilaton change versus x0, near-edge law and saturation.
+    report.group("Displacement curves near the sheet edge")
+    styles = ((0.0, "#202124", "-"), (0.3, "#4D4D4D", (0, (5, 2))),
+              (0.6, "#7A7A7A", (0, (5, 1.5, 1.5, 1.5))), (0.9, "#9E9E9E", (0, (1.2, 1.2))))
+    samples_per_curve = 201
     shift_curves = []
-    for h0, color, ls in ((0.0, "#202124", "-"), (0.3, "#4D4D4D", (0, (5, 2))),
-                          (0.6, "#7A7A7A", (0, (5, 1.5, 1.5, 1.5))), (0.9, "#9E9E9E", (0, (1.2, 1.2)))):
-        edge = sheet_edge(h0)
-        # Sample uniformly in log distance to the edge to resolve the steep
-        # rise. The independent fit below retains its own 22-point grid.
-        xs = edge - np.geomspace(4.0 + edge, 2e-4, 201)
-        shift_curves.append({"h0": h0, "color": color, "ls": ls, "x0": xs.tolist(),
-                             "delta_phi": [Orbit(x0, h0).delta_phi for x0 in xs], "edge": float(edge)})
+    with report.curve_progress(len(styles), samples_per_curve) as advance:
+        for h0, color, ls in styles:
+            edge = sheet_edge(h0)
+            # Uniform in log distance to the edge. The fit uses its own grid.
+            xs = edge - np.geomspace(4.0 + edge, 2e-4, samples_per_curve)
+            shifts = []
+            for x0 in xs:
+                shifts.append(Orbit(x0, h0).delta_phi)
+                advance()
+            shift_curves.append({"h0": h0, "color": color, "ls": ls, "x0": xs.tolist(),
+                                 "delta_phi": shifts, "edge": float(edge)})
+
+    report.info("Checking the near-edge slope and rendering Figure 2...")
     edge0 = sheet_edge(0.0)
     dist = np.geomspace(1e-1, 1e-8, 22)
     near_edge = np.array([Orbit(edge0 - d, 0.0).delta_phi for d in dist])

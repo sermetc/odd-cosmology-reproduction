@@ -4,18 +4,21 @@ import os
 import shutil
 import sys
 import textwrap
+import time
+from contextlib import contextmanager
 
 
 def _symbols():
     try:
-        "✓✗─".encode(sys.stdout.encoding or "ascii")
+        "✓✗─█░".encode(sys.stdout.encoding or "ascii")
     except UnicodeEncodeError:
-        return "[OK]", "[FAIL]", "-"
-    return "✓", "✗", "─"
+        return "[OK]", "[FAIL]", "-", "#", "."
+    return "✓", "✗", "─", "█", "░"
 
 
-_OK, _FAIL, _RULE = _symbols()
-_COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ and os.getenv("TERM") != "dumb"
+_OK, _FAIL, _RULE, _FILL, _EMPTY = _symbols()
+_LIVE = sys.stdout.isatty() and os.getenv("TERM") != "dumb"
+_COLOR = _LIVE and "NO_COLOR" not in os.environ
 _WIDTH = min(96, shutil.get_terminal_size().columns)
 
 
@@ -65,6 +68,58 @@ def passed(name, detail=""):
 def written(*paths):
     for path in paths:
         passed(f"Wrote {path}")
+
+
+def _clock(seconds):
+    minutes, seconds = divmod(int(seconds), 60)
+    return f"{minutes:02d}:{seconds:02d}"
+
+
+@contextmanager
+def curve_progress(curves, samples_per_curve):
+    """Advance once per computed sample. Log only completed curves outside a terminal."""
+    total = curves * samples_per_curve
+    started = last_update = time.monotonic()
+    done = 0
+
+    def draw(elapsed):
+        curve = max(1, (done + samples_per_curve - 1) // samples_per_curve)
+        percent = 100 * done // total
+        count = f"{percent:3d}%  {done:{len(str(total))}d}/{total}"
+        if not _LIVE:
+            info(f"Curve {curve}/{curves} complete    {count}    {_clock(elapsed)} elapsed")
+            return
+
+        width = min(96, shutil.get_terminal_size().columns) - 1
+        label = f"  Curve {curve}/{curves}  "
+        stats = f"{count}  {_clock(elapsed)}"
+        if width >= 65:
+            remaining = _clock(elapsed * (total - done) / done) if done else "--:--"
+            stats += f" elapsed  ETA {remaining}"
+        size = min(32, width - len(label) - len(stats) - 4)
+        if size >= 5:
+            filled = size * done // total
+            bar = _FILL * filled + _EMPTY * (size - filled)
+            line = label + "[" + _style(bar, "32" if done == total else "36") + "]  " + stats
+        else:
+            line = label + stats if len(label + stats) <= width else stats[:width]
+        print("\r" + line, end="", flush=True)
+
+    def advance():
+        nonlocal done, last_update
+        done += 1
+        now = time.monotonic()
+        if done % samples_per_curve == 0 or (_LIVE and now - last_update >= 0.15):
+            draw(now - started)
+            last_update = now
+
+    if _LIVE:
+        draw(0)
+    try:
+        yield advance
+    finally:
+        if _LIVE:
+            print(flush=True)
 
 
 def table(headers, rows):
