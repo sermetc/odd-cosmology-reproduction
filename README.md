@@ -56,3 +56,19 @@ The final script, [check_continuation.py](code/check_continuation.py), checks cu
 | Figure 2 · Flat-universe evolution | `FULL-SYSTEM-ORBITS.json`, `figures/full-system-orbits.pdf` | The survey follows 128 trajectories, 96 on the lower sheet and 32 on the upper sheet. Panel (d) uses 201 samples per curve and a separate 22-point grid for the slope fit. |
 
 For a smaller first run, use `make PYTHON=python INVENTORY-SUMMARY.tex`. This generates both equilibrium ledgers and their tables without rendering figures. The symbolic calculation starts in [certify_finite_inventory.py](code/certify_finite_inventory.py). The numerical trajectories start in [generate_fullsystem_orbits.py](code/generate_fullsystem_orbits.py).
+
+## Remove the virtual environment
+
+Stop any running calculations or the interactive explorer with `Ctrl+C`. Run `deactivate` in each terminal where this project's environment is active. Skip this step if you have already closed those terminals.
+
+From the `odd-cosmology-reproduction` directory, run the following command on Linux or macOS. It checks for a project file and the virtual environment configuration before removing `.venv`.
+
+```sh
+if [ -f ./code/flat_orbit.py ] && [ -f ./.venv/pyvenv.cfg ]; then
+    rm -r ./.venv
+else
+    echo "Check that you are in the repository root and that .venv exists."
+fi
+```
+
+This removes all packages installed in `.venv`, including the optional explorer dependencies. Your source files, generated results, system Python and other virtual environments remain intact. To recreate the environment, follow the [installation steps](#install).
