@@ -1,6 +1,6 @@
 """Symbolic checks for the complete compactified-source audit.
 
-Besides the ordinary Poincare charts, this checker constructs the full
+Besides the weighted large-velocity charts, this checker constructs the full
 weighted-density vector field for every dominant density in every approved
 inventory.  It retains all mixed density ratios, applies the physical gates,
 and classifies every regular physical weighted-boundary critical set.
@@ -72,122 +72,28 @@ def vector_field(labels: tuple[str, ...], replacements: dict[sp.Symbol, sp.Expr]
 
 
 def large_x_chart(labels: tuple[str, ...], sign: int):
-    """Ordinary Poincare x chart: x=sign/r, Omega_A=U_A/r."""
-
-    r = sp.symbols("r")
-    x = sp.symbols("x")
-    all_labels = ("h",) + labels
-    ratios = {label: sp.symbols(f"U_{label}") for label in all_labels}
-
-    replacements = {x: sp.Integer(sign) / r}
-    replacements[sp.symbols("Omega_h")] = ratios["h"] / r
-    for label in labels:
-        replacements[sp.symbols(f"Omega_{label}")] = ratios[label] / r
-
-    x_sym, densities, equations, omega_k = vector_field(labels, replacements)
-    x_prime = equations[x_sym]
-    r_prime = sp.factor(-r**2 * x_prime / sign)
-
-    desing = [sp.factor(r**2 * r_prime)]
-    variables = [r]
-    for label in all_labels:
-        omega = densities["h"] if label == "h" else densities[label]
-        ratio = ratios[label]
-        # Omega=U/r, so U'=r Omega' + U r'/r.
-        ratio_prime = sp.factor(r * equations[omega] + ratio * r_prime / r)
-        desing.append(sp.factor(r**2 * ratio_prime))
-        variables.append(ratio)
-
-    origin = {var: 0 for var in variables}
-    residuals = [sp.factor(expr.subs(origin)) for expr in desing]
-    jac = sp.Matrix(desing).jacobian(variables).subs(origin)
-    char = sp.factor(jac.charpoly(sp.symbols("mu")).as_expr())
-    scaled_curvature = sp.factor((r**2 * omega_k).subs(origin))
-
-    expected_char = sp.factor(
-        (sp.symbols("mu") - R(4, 3))
-        * (sp.symbols("mu") + R(4, 3)) ** len(all_labels)
-    )
-    assert residuals == [0] * len(desing)
-    assert sp.factor(char - expected_char) == 0
-    assert scaled_curvature == R(2, 3)
-    return {
-        "sign": sign,
-        "labels": all_labels,
-        "residuals": residuals,
-        "charpoly": char,
-        "scaled_curvature": scaled_curvature,
-    }
-
-
-def density_poincare_chart(labels: tuple[str, ...], dominant: str):
-    """Ordinary density chart: Omega_dom=1/r, x=v/r, other Omega_A=Z_A/r."""
-
-    r, v = sp.symbols("r v")
-    x = sp.symbols("x")
-    all_labels = ("h",) + labels
-    other_labels = tuple(label for label in all_labels if label != dominant)
-    ratios = {label: sp.symbols(f"Z_{label}") for label in other_labels}
-
-    replacements = {x: v / r}
-    for label in all_labels:
-        omega_symbol = sp.symbols("Omega_h") if label == "h" else sp.symbols(f"Omega_{label}")
-        replacements[omega_symbol] = 1 / r if label == dominant else ratios[label] / r
-
-    x_sym, densities, equations, _ = vector_field(labels, replacements)
-    omega_dom = densities["h"] if dominant == "h" else densities[dominant]
-    r_prime = sp.factor(-r**2 * equations[omega_dom])
-    v_prime = sp.factor(r * equations[x_sym] + v * r_prime / r)
-
-    desing = [sp.factor(r**2 * r_prime), sp.factor(r**2 * v_prime)]
-    variables = [r, v]
-    for label in other_labels:
-        omega = densities["h"] if label == "h" else densities[label]
-        z = ratios[label]
-        z_prime = sp.factor(r * equations[omega] + z * r_prime / r)
-        desing.append(sp.factor(r**2 * z_prime))
-        variables.append(z)
-
-    boundary = [sp.factor(expr.subs(r, 0)) for expr in desing]
-    assert boundary[0] == 0
-    assert boundary[1] == R(4, 3) * v**3
-    for expr in boundary[2:]:
-        assert expr == 0
-
-    origin = {var: 0 for var in variables}
-    jac = sp.Matrix(desing).jacobian(variables).subs(origin)
-    assert jac == sp.zeros(len(variables))
-    return {"dominant": dominant, "boundary": boundary, "jacobian": jac}
-
-
-def weighted_density_radial_coefficients() -> dict[str, sp.Expr]:
-    """Radial coefficients in Omega_dom=epsilon^-2 weighted density blow-up."""
-
-    coeffs = {"h": sp.Integer(4)}
-    for label, (w, lam) in COMPONENTS.items():
-        c, _ = coefficients(w, lam)
-        coeffs[label] = c
-    return coeffs
-
-
-def weighted_large_x_negative_flux_branch(sign: int):
-    """Weighted large-|x| chart detects the negative-flux branch to quarantine."""
-
-    e, yh, mu = sp.symbols("e Y_h mu")
-    # Base sector is enough: x=sign/e, Omega_h=Y_h/e^2.
-    x = sp.Integer(sign) / e
-    oh = yh / e**2
-    xp = (6 - 4 * x) * oh - 2 * x + 4 * x**2 - R(4, 3) * x**3
-    ohp = oh * (-4 + 4 * x - R(8, 3) * x**2 - 8 * oh)
-    e_prime = sp.factor(-e**2 * xp / sign)
-    yh_prime = sp.factor(e**2 * ohp + 2 * yh * e_prime / e)
-
-    tangential = sp.factor((e * yh_prime).subs(e, 0))
-    branches = sp.solve(sp.factor(tangential), yh)
-    assert sp.Integer(0) in branches
-    assert -R(1, 3) in branches
-
-    return {"sign": sign, "boundary_equation": tangential, "branches": branches}
+    """Weighted chart of Sect. 6.1, x=sign/r, Omega_a=Z_a/r**2, dN/deta=r."""
+    r = sp.Symbol("r")
+    Z = {a: sp.Symbol(f"Z_{a}", nonnegative=True) for a in ("h",) + labels}
+    replacements = {sp.Symbol("x"): sign/r}
+    replacements.update({sp.Symbol(f"Omega_{a}"): z/r**2 for a, z in Z.items()})
+    x, densities, rhs, _ = vector_field(labels, replacements)
+    dr = sp.cancel(-sign*r**3*rhs[x])
+    C = sum(WEIGHTED_COMPONENTS[a]["c"]*z for a, z in Z.items())
+    assert sp.expand(dr - (R(4,3)+C-sign*(4+6*Z["h"])*r+2*r**2)) == 0
+    dZ = {}
+    for a, z in Z.items():
+        dZ[a] = sp.factor(2*z*dr/r + r**3*rhs[densities[a]])
+        beta, gamma = (WEIGHTED_COMPONENTS[a][key] for key in ("beta", "gamma"))
+        factor = sign*(beta-4-12*Z["h"])
+        assert sp.expand(dZ[a] - z*(factor+(gamma+6)*r)) == 0
+        assert (sign*factor).is_negative
+    # At r=0 all coefficient factors above are nonzero on Z_h>=0.
+    # Thus a stationary point would require every Z_a=0.
+    speed = dr.subs(r, 0).subs({z: 0 for z in Z.values()})
+    assert speed == R(4,3)
+    return {"sign": sign, "dr": dr, "dZ": dZ, "vacuum_speed": speed,
+            "classification": "no admissible equilibrium on r=0"}
 
 
 def _weighted_analytic_field(
@@ -413,14 +319,7 @@ def build_compactified_ledger():
         large_x = []
         for sign in (1, -1):
             result = large_x_chart(labels, sign)
-            large_x.append(
-                {
-                    "sign": sign,
-                    "characteristic_polynomial": result["charpoly"],
-                    "classification": "saddle",
-                    "hyperbolic_source": False,
-                }
-            )
+            large_x.append(result)
         weighted = []
         for dominant in ("h",) + labels:
             result = weighted_density_chart(labels, dominant)
@@ -447,9 +346,10 @@ def build_compactified_ledger():
     assert regular_sets == 7
     return _stringify(
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "subject": "compactified ordinary-sector source audit",
 
+            "large_x_definition": "x=sign/r, Omega_a=Z_a/r^2, dN/deta=r",
             "coordinate_definition": "Omega_J=epsilon^-2, x=X/epsilon, Omega_B=Y_B epsilon^-2",
             "time_definition": "d/dtau = epsilon d/dN; epsilon=H/sqrt(K_J) is positive on expansion; signed continuation gives dtau=sqrt(K_J) dt",
             "physical_gates": ["Y_h >= 0", "Y_i >= 0 for every active ordinary component"],
@@ -468,45 +368,6 @@ def build_compactified_ledger():
 
 
 def main() -> None:
-    inventories = {
-        "base": (),
-        "m": ("m",),
-        "r": ("r",),
-        "Lambda": ("Lambda",),
-        "m+r": ("m", "r"),
-        "m+Lambda": ("m", "Lambda"),
-        "r+Lambda": ("r", "Lambda"),
-        "m+r+Lambda": ("m", "r", "Lambda"),
-    }
-
-    for name, labels in inventories.items():
-        for sign in (1, -1):
-            result = large_x_chart(labels, sign)
-            print(f"large_x {name} sign={sign} charpoly = {result['charpoly']}")
-            print(f"large_x {name} sign={sign} r2Omega_k = {result['scaled_curvature']}")
-
-        for dominant in ("h",) + labels:
-            result = density_poincare_chart(labels, dominant)
-            print(
-                f"density_chart {name} dominant={dominant} "
-                f"boundary = {result['boundary']}"
-            )
-
-    radial = weighted_density_radial_coefficients()
-    print("weighted_density_radial_coefficients =", radial)
-    assert radial["h"] > 0
-    assert radial["m"] < 0
-    assert radial["r"] < 0
-    assert radial["Lambda"] > 0
-
-    for sign in (1, -1):
-        result = weighted_large_x_negative_flux_branch(sign)
-        print(
-            f"weighted_large_x sign={sign} "
-            f"boundary_equation = {result['boundary_equation']}, "
-            f"branches = {result['branches']}"
-        )
-
     ledger = build_compactified_ledger()
     JSON_OUTPUT.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
     print("complete_weighted_density_charts =", ledger["totals"]["weighted_density_charts"])

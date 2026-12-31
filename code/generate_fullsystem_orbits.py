@@ -89,9 +89,9 @@ def main() -> None:
     cases = [
         ("GR reference", 0.0, 0.0, "black"),
         (r"$x_0=-1.5$", -1.5, 0.0, "#0072B2"),
-        (r"$x_0=0.5$", 0.5, 0.0, "#E69F00"),
-        (r"$x_0=0,\ \Omega_{h0}=0.9$", 0.0, 0.9, "#009E73"),
-        (r"$x_0=3$", 3.0, 0.0, "#CC79A7"),
+        (r"$x_0=0.5$", 0.5, 0.0, "#CB7700"),
+        (r"$x_0=0,\ \Omega_{h0}=0.9$", 0.0, 0.9, "#008564"),
+        (r"$x_0=3$", 3.0, 0.0, "#AF5286"),
     ]
     orbits = []
     worst_x = worst_fraction = worst_constraint = 0.0
@@ -121,7 +121,9 @@ def main() -> None:
     for h0, color, ls in ((0.0, "#202124", "-"), (0.3, "#4D4D4D", (0, (5, 2))),
                           (0.6, "#7A7A7A", (0, (5, 1.5, 1.5, 1.5))), (0.9, "#9E9E9E", (0, (1.2, 1.2)))):
         edge = sheet_edge(h0)
-        xs = np.concatenate([np.linspace(-4.0, edge - 0.05, 40), edge - np.geomspace(0.05, 2e-4, 12)])
+        # Sample uniformly in log distance to the edge to resolve the steep
+        # rise. The independent fit below retains its own 22-point grid.
+        xs = edge - np.geomspace(4.0 + edge, 2e-4, 201)
         shift_curves.append({"h0": h0, "color": color, "ls": ls, "x0": xs.tolist(),
                              "delta_phi": [Orbit(x0, h0).delta_phi for x0 in xs], "edge": float(edge)})
     edge0 = sheet_edge(0.0)
@@ -139,7 +141,7 @@ def main() -> None:
     saturation = {str(x0): Orbit(x0, 0.0).delta_phi for x0 in (-8.0, -50.0, -100.0)}
 
     # 5. Figure: 2 x 2 panels, all text typeset by LaTeX in the paper's font.
-    plt.rcParams.update({"text.usetex": True, "font.family": "serif",
+    plt.rcParams.update({"text.usetex": True, "path.simplify": False, "font.family": "serif",
                          "font.serif": ["Computer Modern Roman"],
                          "text.latex.preamble": r"\usepackage{amsmath}"})
     from matplotlib.lines import Line2D
@@ -174,7 +176,7 @@ def main() -> None:
     # (b) decay of |x| and Omega_h, with the R4 rates drawn well below the curves
     for o in lower:
         orb = o["orbit"]
-        ax_log.semilogy(orb.N, np.abs(orb.x), color=o["color"])
+        ax_log.semilogy(orb.N, np.abs(orb.x), nonpositive="mask", color=o["color"])
         if o["h0"] > 0:
             ax_log.semilogy(orb.N, orb.h, color=o["color"], linestyle=(0, (1.5, 1.2)))
     # The R4 rates are drawn as thick dashed lines running parallel to, and just
@@ -189,11 +191,15 @@ def main() -> None:
         n_mid = 0.5 * (na + nb)
         y_mid = np.interp(n_mid, curve_N, curve_y) / offset
         ax_log.semilogy(n_ref, y_mid * np.exp(-rate * (n_ref - n_mid)), **ref_style)
-    ax_log.legend(handles=[Line2D([], [], color=guide, label=r"$|x|$"),
-                           Line2D([], [], color=guide, linestyle=(0, (1.5, 1.2)), label=r"$\Omega_h$"),
-                           Line2D([], [], **{k: v for k, v in ref_style.items() if k != "zorder"},
-                                  label=r"$e^{-N},\ e^{-2N}$ (R4)")],
-                  loc="upper right", frameon=False, fontsize=fs, handlelength=2.0)
+    ax_log.legend(
+        handles=[Line2D([], [], color=c_neg, label=r"$|x|,\ x_0=-1.5$"),
+                 Line2D([], [], color=c_pos, label=r"$|x|,\ x_0=0.5$"),
+                 Line2D([], [], color=c_flux, label=r"$|x|,\ x_0=0$"),
+                 Line2D([], [], color=c_flux, linestyle=(0, (1.5, 1.2)), label=r"$\Omega_h,\ x_0=0$")],
+        loc="upper right", frameon=False, fontsize=fs, handlelength=1.65,
+        labelspacing=0.23, handletextpad=0.5, borderaxespad=0.38)
+    ax_log.text(-11.65, 5e-7, r"$e^{-N}$", fontsize=fs, ha="center", va="center")
+    ax_log.text(-15.5, 7e-10, r"$e^{-2N}$", fontsize=fs, ha="center", va="center")
     ax_log.set_xlim(*N_PLOT)
     ax_log.set_ylim(1e-12, 1e2)  # headroom for the legend above the curves
     ax_log.set_yticks([1e-12, 1e-9, 1e-6, 1e-3, 1e0])
@@ -203,16 +209,16 @@ def main() -> None:
 
     # Panel (c) uses a common Einstein-frame clock for both initial conditions.
     s = histories["s"]
-    ax_f.semilogy(s, histories["ordinary_history"]["Omega_m"], color="#0072B2",
-                  label=r"string-frame $\Omega_m$, $x_0=0$")
+    ax_f.semilogy(s, histories["ordinary_history"]["Omega_m"], color="#6852A4",
+                  label=r"$\Omega_m$, $x_0=0$")
     ax_f.semilogy(s, histories["near_edge_history"]["Omega_m"], color="#B64A2A",
-                  linestyle="-.", label=r"string-frame $\Omega_m$, near edge")
+                  linestyle="-.", label=r"$\Omega_m$, near edge")
     ax_f.semilogy(s[::22], histories["f_m"][::22], color="black", linestyle="none",
-                  marker="o", markersize=3.1, markerfacecolor="none", label=r"$f_m$, both")
+                  marker="o", markersize=3.1, markerfacecolor="white", label=r"$f_m$, both")
     ax_f.set(xlim=(6, 29), ylim=(1e-5, 1.8), xlabel=r"$s=\ln(a_E/a_{E0})$",
              ylabel=r"$f_m,\ \Omega_m$")
-    ax_f.set_yticks([1e-5, 1e-3, 1e-1, 1])
-    ax_f.legend(loc="upper center", bbox_to_anchor=(0.5, -0.23), ncol=2,
+    ax_f.set_yticks([1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1])
+    ax_f.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=2,
                 frameon=False, fontsize=fs, columnspacing=0.9)
     ax_f.set_title(r"(c)", loc="left", fontsize=9)
 
@@ -278,7 +284,7 @@ def main() -> None:
         ],
         "shift_curves": [{k: v for k, v in c.items() if k != "ls"} for c in shift_curves],
         "near_edge_curve": {"ln_inv_d": log_inv.tolist(), "delta_phi_at_N1": near_edge.tolist(), "delta_phi_at_infinity": infinite_shifts.tolist()},
-        "integrator": "scipy DOP853, rtol=1e-11, atol=1e-12; Delta phi stable to 1e-6 under rtol=1e-9",
+        "integrator": "scipy DOP853, rtol=1e-11, atol=1e-12, max_step=0.05. Delta phi stable to 1e-6 under rtol=1e-9.",
     }
     JSON_OUTPUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print("sheet scan:", scan)

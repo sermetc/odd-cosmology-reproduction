@@ -81,9 +81,9 @@ def render(finite: dict, boundary: dict) -> str:
         " A check mark indicates that the radiation saddle, the matter saddle, or the"
         " flat de~Sitter-like sink is present.  The Milne point and the two dilaton vacua"
         " (B1--B3 and their analogues) occur in every configuration.  The last column"
-        " counts the chart representatives of physical equilibria on the boundary"
+        " counts the chart representatives of admissible equilibria on the boundary"
         " $\\epsilon=0$ of the weighted density charts (Table~\\ref{tab:weighted-boundary})."
-        " No equilibrium in any of the charts considered is the past limit of an open set of expanding solutions.}",
+        " Proposition~\\ref{prop:no-source} applies within the expanding chart.}",
         "  \\label{tab:configuration-summary}",
         "  \\begin{tabular}{@{}lcccccccc@{}}",
         "    \\toprule",
@@ -213,23 +213,23 @@ def render_compactified_summary(ledger: dict) -> str:
             "\\begin{table}[htbp]",
             "  \\centering",
             "  \\small",
-            "  \\caption{Physical equilibria on the boundary $\\epsilon=0$ of the weighted"
+            "  \\caption{Admissible equilibria on the boundary $\\epsilon=0$ of the weighted"
             " density charts, Eq.~\\eqref{eq:weighted-chart}.  Every listed equilibrium has"
             " $X=Y_h=0$, and the column ``Boundary set'' gives the remaining coordinates and,"
             " for one-parameter families, the parameter range.  Each equilibrium has one"
             " positive and one negative eigenvalue with respect to the regularized time"
-            " $\\tau$, together with the stated number of zero modes.  It is therefore a"
-            " non-hyperbolic saddle and not the past limit of an open set of solutions.  Rows of"
+            " $\\tau$, and the last column gives the algebraic multiplicity of the"
+            " zero eigenvalue. The corresponding eigenspace has one fewer dimension. Rows of"
             " the same configuration describe the same projective directions in different"
             " dominant-density charts.  The weighted charts of "
             + ", ".join(empty[:-1])
             + ", and "
             + empty[-1]
-            + " contain no physical boundary equilibrium.}",
+            + " contain no admissible boundary equilibrium.}",
             "  \\label{tab:weighted-boundary}",
             "  \\begin{tabular}{@{}lllcc@{}}",
             "    \\toprule",
-            "    Configuration & Dominant & Boundary set & Nonzero eigenvalues & Zero modes \\\\",
+            "    Configuration & Dominant & Boundary set & Nonzero eigenvalues & Multiplicity of $0$ \\\\",
             "    \\midrule",
             *rows,
             "    \\bottomrule",

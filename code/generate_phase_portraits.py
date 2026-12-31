@@ -70,11 +70,23 @@ def draw_point(ax, px, py, kind, label, dx=0.0, dy=0.0, ha="left", va="bottom"):
 def stream(ax, field, xlim, ylim):
     fx = sp.lambdify((x, y), field[0], "numpy")
     fy = sp.lambdify((x, y), field[1], "numpy")
-    X, Y = np.meshgrid(np.linspace(*xlim, 400), np.linspace(*ylim, 400))
+    # Keep the numerical streamlines above the invariant axis. Draw the
+    # exact flow on that axis separately, clear of the fixed point symbols.
+    X, Y = np.meshgrid(np.linspace(*xlim, 400), np.linspace(0.008, ylim[1], 400))
     U, V = fx(X, Y), fy(X, Y)
     speed = np.hypot(U, V)
     ax.streamplot(X, Y, U / (speed + 1e-12), V / (speed + 1e-12), density=1.15,
                   color=FLOW, linewidth=0.55, arrowsize=0.75, zorder=2)
+    ax.axhline(0.0, color=INK, linewidth=0.8, zorder=3)
+    xm, xp = (3 - np.sqrt(3)) / 2, (3 + np.sqrt(3)) / 2
+    breaks = (xlim[0], 0, xm, xp, xlim[1])
+    for start, end in zip(breaks, breaks[1:]):
+        # Nudge the rightmost arrow away from the x=3 tick.
+        mid = (start + end) / 2 + (0.14 if start == xp else 0.0)
+        assert fy(mid, 0.0) == 0
+        direction = np.sign(fx(mid, 0.0))
+        ax.plot(mid, 0, marker=">" if direction > 0 else "<", markersize=4.5,
+                markeredgewidth=0, color=INK, zorder=5, clip_on=False)
 
 
 def flat_curve(ax, xlim, ylim, label_x, label_side):
@@ -88,8 +100,9 @@ def flat_curve(ax, xlim, ylim, label_x, label_side):
         ys = np.where(ys <= ylim[1], ys, np.nan)
         ax.plot(xs, ys, color=FLAT, linewidth=1.5, linestyle="--", zorder=4)
     yl = 1 - 2 * label_x + (2.0 / 3.0) * label_x**2
-    ax.text(label_x + 0.08, yl, r"$\Omega_k=0$", color=FLAT, fontsize=8, ha=label_side, va="center",
-            bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.85))
+    offset = 0.08 if label_side == "left" else -0.08
+    ax.text(label_x + offset, yl, r"$\Omega_k=0$", color=FLAT, fontsize=8,
+            ha=label_side, va="center", bbox=REGION_BOX)
 
 
 def main() -> None:
@@ -132,9 +145,8 @@ def main() -> None:
     # Panel (a): base system.
     xlim_a, ylim_a = (-1.0, 3.6), (-0.55, 1.6)
     ax_a.axhspan(ylim_a[0], 0.0, color=EXCLUDED, zorder=0)
-    ax_a.text(-0.92, -0.47, r"$\Omega_h<0$ (excluded)", fontsize=7.5, color="#5F6368", va="bottom")
+    ax_a.text(-0.54, -1.0 / 3.0, r"$\Omega_h<0$", fontsize=8, color="#5F6368", va="center")
     stream(ax_a, BASE, (xlim_a[0], xlim_a[1]), (0.0, ylim_a[1]))
-    ax_a.axhline(0.0, color=INK, linewidth=0.7, zorder=3)
     flat_curve(ax_a, xlim_a, (0.0, ylim_a[1]), -0.08, "left")
     labels_a = {"B1": (-0.08, 0.06, "right"), "B2": (0.1, 0.05, "left"), "B3": (-0.1, 0.05, "right")}
     for key, point in base_points.items():
@@ -142,7 +154,7 @@ def main() -> None:
         draw_point(ax_a, float(point[x]), float(point[y]), base_types[key], key, dx, dy, ha)
     draw_point(ax_a, 1.0, -1.0 / 3.0, "excluded", r"$(1,-1/3)$", 0.12, 0.0, "left", "center")
     ax_a.text(-0.85, 0.30, "open", fontsize=8, color=FLAT, bbox=REGION_BOX)
-    ax_a.text(3.05, 0.30, "open", fontsize=8, color=FLAT, bbox=REGION_BOX)
+    ax_a.text(2.93, 0.30, "open", fontsize=8, color=FLAT, bbox=REGION_BOX)
     ax_a.text(1.15, 0.90, "closed", fontsize=8, color=FLAT, bbox=REGION_BOX)
     ax_a.set_xlim(*xlim_a)
     ax_a.set_ylim(*ylim_a)
@@ -153,8 +165,7 @@ def main() -> None:
     # Panel (b): flux-free plane of the w=-1 configuration.
     xlim_b, ylim_b = (-1.0, 3.6), (0.0, 1.6)
     stream(ax_b, LAMBDA_PLANE, xlim_b, ylim_b)
-    ax_b.axhline(0.0, color=INK, linewidth=0.7, zorder=3)
-    flat_curve(ax_b, xlim_b, ylim_b, 2.95, "left")
+    flat_curve(ax_b, xlim_b, ylim_b, 2.95, "right")
     labels_b = {
         "L1": (-0.08, 0.06, "right"),
         "L2": (0.12, 0.04, "left"),
@@ -166,6 +177,7 @@ def main() -> None:
         dx, dy, ha = labels_b[key]
         draw_point(ax_b, float(point[x]), float(point[y]), lam_types[key], key, dx, dy, ha)
     ax_b.text(-0.85, 0.30, "open", fontsize=8, color=FLAT, bbox=REGION_BOX)
+    ax_b.text(2.93, 0.30, "open", fontsize=8, color=FLAT, bbox=REGION_BOX)
     ax_b.text(1.5, 1.2, "closed", fontsize=8, color=FLAT, bbox=REGION_BOX)
     ax_b.set_xlim(*xlim_b)
     ax_b.set_ylim(*ylim_b)

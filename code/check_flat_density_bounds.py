@@ -5,10 +5,10 @@
 2. Einstein-frame density parameters on the flat surface:
    Omega_i^E = Omega_i/(1-x)^2 and S/(1-x)^2 sum to one, and
    Omega_m^E(s) = B0 f_m0 e^{3s}/D(s) <= sqrt(B0) f_m0 / (2 sqrt(S0 f_L0)) for every real s.
-3. Eq. (38): for zero flux, sqrt(3) J(B0/S0) <= Delta phi_inf <= sqrt(3) J(B0 f_L0/S0), with
+3. Eq. (41): for zero flux, sqrt(3) J(B0/S0) <= Delta phi_inf <= sqrt(3) J(B0 f_L0/S0), with
    J(alpha) = (1/6) ln[(sqrt(1+alpha)+1)/(sqrt(1+alpha)-1)], hence
    Delta phi_inf = (sqrt(3)/6) ln[(2 sqrt(3) - 3)/(f_L0 d)] + o(1).
-4. Numbers quoted in Sects. 7.3 and 9 for the two histories of Fig. 2(c).
+4. Numbers quoted in Sects. 7.4 and 9 for the two histories of Fig. 2(c).
 """
 import mpmath as mp
 import numpy as np
@@ -111,7 +111,7 @@ def reduced(N, z):
 sol0 = solve_ivp(reduced, (-20, 30), [0.0, 0.3, 0.0], method="DOP853", rtol=1e-11, atol=1e-13,
                  dense_output=True)
 check("x0 = 0 history: Delta phi_inf = 0.73", abs(sol0.y[2, -1] - 0.726) < 0.002, f"{sol0.y[2, -1]:.4f}")
-# scales of Eq. (40) for N >= N0 in units of H(N0)^2 (flat: k = 0)
+# scales of Eq. (44) for N >= N0 in units of H(N0)^2 (flat: k = 0)
 Ns = np.linspace(-20, 30, 20001)
 xx, h, ph = sol0.sol(Ns)
 lnH2 = np.zeros_like(Ns)
@@ -122,7 +122,7 @@ hn_vals = np.array([4 * h[i] - 0.5 * ((1 - h[i] - 2 * xx[i] + 2 / 3 * xx[i]**2) 
 lnH2[1:] = np.cumsum(0.5 * (hn_vals[1:] + hn_vals[:-1]) * np.diff(Ns)) * 2
 H2 = np.exp(lnH2)
 scales = np.vstack([H2, np.abs(hn_vals) * H2, xx**2 * H2, np.abs(6 * h - 3 * xx + 2 * xx**2) * H2, 12 * h * H2])
-check("x0 = 0 history: every Eq. (40) scale <= 3.6 H(N0)^2 for N >= N0", scales.max() <= 3.6 + 1e-9,
+check("x0 = 0 history: every sampled Eq. (44) scale <= 3.6 H(N0)^2 for N >= N0", scales.max() <= 3.6 + 1e-9,
       f"max {scales.max():.4f}")
 
 # Past of both histories: integrate the full system backward in N (log densities) until
@@ -145,7 +145,7 @@ for label, x_init, budget, target in (("x0 = 0", 0.0, 0.7, -0.239),
     Nc = back.t_events[0][0] + 20.0
     check(f"{label} history: H = 0 at N - N0 = {target}", abs(Nc - target) < 2e-3, f"{Nc:.4f}, x -> {back.y_events[0][0][0]:.3g}")
 
-# 3. Eq. (38): sandwich bound and limiting constant (zero flux)
+# 3. Eq. (41): sandwich bound and limiting constant (zero flux)
 J = lambda a: mp.log((mp.sqrt(1 + a) + 1)**2 / a) / 6   # = (1/6) ln[(sqrt(1+a)+1)/(sqrt(1+a)-1)]
 a = mp.mpf("0.37")
 check("J(alpha) closed form", abs(mp.quad(lambda s: 1 / mp.sqrt(1 + a * mp.e**(6 * s)), [0, mp.inf]) - J(a)) < 1e-25)

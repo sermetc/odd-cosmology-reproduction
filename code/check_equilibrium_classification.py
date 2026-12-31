@@ -188,23 +188,9 @@ def main() -> None:
         assert str(family["q"]) == "0"
         assert str(family["stability"]) == "non-hyperbolic"
 
-    # Compactified large-|x| charts have saddle spectra; density charts are
-    # non-hyperbolic; the weighted nonzero flux branch is negative.
-    for labels in [(), ("m",), ("r",), ("Lambda",), ("m", "r"), ("m", "Lambda"), ("r", "Lambda"), ("m", "r", "Lambda")]:
-        for sign in (1, -1):
-            result = compact.large_x_chart(labels, sign)
-            mu = sp.symbols("mu")
-            assert result["charpoly"].subs(mu, R(4, 3)) == 0
-            assert result["charpoly"].subs(mu, -R(4, 3)) == 0
-        for dominant in ("h",) + labels:
-            result = compact.density_poincare_chart(labels, dominant)
-            assert result["jacobian"] == sp.zeros(*result["jacobian"].shape)
-
-    for sign in (1, -1):
-        result = compact.weighted_large_x_negative_flux_branch(sign)
-        assert -R(1, 3) in result["branches"]
-
     compactified_ledger = compact.build_compactified_ledger()
+    large = [chart for inv in compactified_ledger["inventories"] for chart in inv["large_x_charts"]]
+    assert len(large) == 16 and all(sp.sympify(c["vacuum_speed"]) == R(4,3) for c in large)
     assert compactified_ledger["totals"]["weighted_density_charts"] == 20
     assert compactified_ledger["totals"]["regular_physical_weighted_chart_sets"] == 7
     assert compactified_ledger["totals"]["physical_hyperbolic_sources"] == 0
@@ -212,7 +198,7 @@ def main() -> None:
     print("finite solver-to-ledger coverage: PASS")
     print("m+r coexistence nonnegative-domain check: PASS")
     print("Lambda coexistence family checks: PASS")
-    print("complete compactified ordinary-chart checks: PASS")
+    print("weighted charts (16 large-velocity and 20 density charts): PASS")
     print("PASS")
 
 

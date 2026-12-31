@@ -1,6 +1,8 @@
-# Equilibria and flat universes in O(D,D)-complete cosmology
+# Global dynamics of flat and open universes in O(D,D)-complete cosmology
 
-This repository reproduces two calculations. The first finds equilibrium points and continuous families across eight combinations of dust, radiation and vacuum energy. The second integrates flat-universe trajectories and compares them with an exact general-relativistic reference solution.
+This repository reproduces Figures 1–2 and Tables 4–5 of Paper I. The scripts classify equilibria, integrate flat-universe trajectories and check how flat and open solutions continue through zero expansion. The [interactive explorer](#interactive-trajectory-explorer) lets you choose initial conditions and follow individual trajectories.
+
+The Git tag `v1.0.0` identifies the code for this version of the paper. All inputs are defined in the scripts. No external datasets are required.
 
 ## Install
 
@@ -39,16 +41,18 @@ make PYTHON=python all
 make PYTHON=python verify
 ```
 
-The first command generates the datasets, tables and figures. The second runs six checks covering the equilibrium classification, Hubble-rate crossings, exact solutions, flat endpoints, density bounds and boundary stability. A successful run exits with status zero and ends with `All boundary stability checks passed.` To repeat the calculation after changing parameters, run `make -B PYTHON=python all`, then rerun verification.
+The first command generates four JSON files, two LaTeX tables and two PDF figures. The second runs seven verification scripts. Keep Python assertions enabled. To regenerate all outputs after changing parameters, run `make -B PYTHON=python all` and repeat verification.
+
+The final script, [check_continuation.py](code/check_continuation.py), checks curvature identities and 12 cases covering both signs of the Einstein-frame expansion rate, crossings of `H = 0` and asymptotic limits. It also checks the local slopes at `log(1/d) = 50` and `55`. Run it separately with `python code/check_continuation.py`.
 
 ## Read the results
 
 | Calculation | Generated files | What to look for |
 | --- | --- | --- |
-| Finite equilibria | `FINITE-BRANCH-LEDGER.json`, `INVENTORY-SUMMARY.tex` | Across eight configurations, 68 algebraic branches yield 40 physical points or sets. Each continuous family counts once per configuration. Shared vacua recur across configurations. |
-| Boundary equilibria | `COMPACTIFIED-BOUNDARY-LEDGER.json`, `COMPACTIFIED-BOUNDARY-SUMMARY.tex` | Seven equilibrium representatives in the weighted density charts. |
-| Reference trajectory | `BACKGROUND-TRAJECTORY.json` | Radiation–matter equality, the acceleration transition and the peak matter fraction along the exact solution. |
-| Flat-universe evolution | `FULL-SYSTEM-ORBITS.json`, `figures/full-system-orbits.pdf` | Numerical trajectories and their comparison with the reference solution. |
-| Phase portraits | `figures/phase-portraits.pdf` | Flow directions and equilibria on two invariant planes. |
+| Table 4 · Finite equilibria | `FINITE-BRANCH-LEDGER.json`, `INVENTORY-SUMMARY.tex` | Across eight configurations, 68 algebraic branches yield 40 physical points or sets. Each continuous family counts once per configuration. Shared vacua recur across configurations. |
+| Section 6 and Table 5 · Boundary equilibria | `COMPACTIFIED-BOUNDARY-LEDGER.json`, `COMPACTIFIED-BOUNDARY-SUMMARY.tex` | The calculation checks 16 weighted large-velocity charts and 20 weighted density charts. Table 5 lists seven representatives in the density charts. |
+| Section 7.1 · Reference trajectory | `BACKGROUND-TRAJECTORY.json` | Radiation–matter equality, the acceleration transition and the peak matter fraction along the exact solution. |
+| Figure 1 · Phase portraits | `figures/phase-portraits.pdf` | Flow directions and equilibria on two invariant planes. |
+| Figure 2 · Flat-universe evolution | `FULL-SYSTEM-ORBITS.json`, `figures/full-system-orbits.pdf` | The survey follows 128 trajectories, 96 on the lower sheet and 32 on the upper sheet. Panel (d) uses 201 samples per curve and a separate 22-point grid for the slope fit. |
 
 For a smaller first run, use `make PYTHON=python INVENTORY-SUMMARY.tex`. This generates both equilibrium ledgers and their tables without rendering figures. The symbolic calculation starts in [certify_finite_inventory.py](code/certify_finite_inventory.py). The numerical trajectories start in [generate_fullsystem_orbits.py](code/generate_fullsystem_orbits.py).

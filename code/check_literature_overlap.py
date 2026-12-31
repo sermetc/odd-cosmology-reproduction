@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact checks behind the comparison with Refs. [20] and [21] in Sect. 8 of
+"""Exact checks behind the comparison with earlier analyses in Sect. 8 of
 main.tex.
 
 1. The flux-free open vacuum solution of Lee et al. (arXiv:2308.07149),
@@ -10,7 +10,7 @@ main.tex.
 2. In the base system q = 2x - (4/3)x^2 - 4 Omega_h.
 3. A component with the O(D,D)-symmetric charge (w, lambda) = (-1, 2),
    combined with dust (0, 1), radiation (1/3, 0) and flux, has no fixed point
-   with Omega_Lambda != 0 and all densities non-negative.
+   with Omega_DFT != 0 and all densities non-negative.
 4. The unstable eigenvector of L1 (Milne in the (-1, 4) extension) lies along
    Omega_Lambda in the GR submanifold x = Omega_h = 0, which is invariant, and
    on it Omega_Lambda' = 2 Omega_Lambda (1 - Omega_Lambda), so the unstable

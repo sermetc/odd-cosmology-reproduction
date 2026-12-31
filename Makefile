@@ -36,4 +36,4 @@ verify: $(DATA)
 	$(PYTHON) $(CODE)/check_flat_endpoints.py
 	$(PYTHON) $(CODE)/check_flat_density_bounds.py
 	$(PYTHON) $(CODE)/check_boundary_stability.py
-
+	$(PYTHON) $(CODE)/check_continuation.py

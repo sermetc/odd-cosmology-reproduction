@@ -1,8 +1,6 @@
 """Checks for boundary stability and Einstein-frame histories.
 
-1. Large-|x| chart (x = sigma/r, Omega_a = U_a/r, dN/dtau = r^2): the boundary r = 0 and
-   the vacuum subspace U = 0 are invariant, the unstable eigenvector of the boundary
-   equilibrium is the r axis inside U = 0, and its stable eigenspace lies in r = 0.
+1. Weighted large-|x| charts are checked in check_compactified_source_points.py.
 2. Weighted density charts (Eq. 23, dN/dtau = epsilon): every Einstein static boundary
    equilibrium of Table 5 has exactly one eigenvalue with negative real part, one with
    positive real part, and eigenvectors with a nonzero epsilon component, so both branches
@@ -32,49 +30,10 @@ def check(name, ok, detail=""):
 
 
 R = sp.Rational
-COMP = {"h": (1, 2), "m": (0, 1), "r": (R(1, 3), 0), "L": (-1, 4)}   # (w, lambda)
 GAMMA_BETA = {"h": (-6, 0), "m": (-3, 1), "r": (-4, 2), "L": (0, -2)}
 C_COEF = {"h": 4, "m": R(-1, 2), "r": -1, "L": 1}
 
-# ---------------------------------------------------------------- 1. large-|x| chart
 x, H = sp.symbols("x Hn")
-
-
-def finite_field(labels, dens):
-    """Right-hand sides of Eqs. (10) with GR-compatible charges; dens maps label -> symbol."""
-    A = 4 * dens["h"] + sum(C_COEF[l] * dens[l] for l in labels) - 1 - 2 * x + R(4, 3) * x**2
-    rhs = {"x": 6 * dens["h"] - 3 * x + 2 * x**2 - x * A, "h": -2 * (3 + A) * dens["h"]}
-    for l in labels:
-        w, lam = COMP[l]
-        rhs[l] = (-3 * (1 + w) + (2 - lam) * x - 2 * A) * dens[l]
-    return rhs
-
-
-ok_all = True
-for labels in [(), ("m",), ("r",), ("L",), ("m", "r"), ("m", "L"), ("r", "L"), ("m", "r", "L")]:
-    for sign in (1, -1):
-        r = sp.symbols("r")
-        U = {l: sp.symbols(f"U_{l}") for l in ("h",) + labels}
-        dens = {l: U[l] / r for l in U}
-        rhs = finite_field(labels, {**{l: sp.symbols(f"O_{l}") for l in U}})
-        sub = {x: sp.Integer(sign) / r, **{sp.symbols(f"O_{l}"): dens[l] for l in U}}
-        xp = rhs["x"].subs(sub)
-        rp = sp.simplify(-r**2 * xp / sign)               # dr/dN
-        field = [sp.simplify(r**2 * rp)]                   # dr/dtau with dN/dtau = r^2
-        for l in U:
-            Up = sp.simplify(r * rhs[l].subs(sub) + U[l] * rp / r)
-            field.append(sp.simplify(r**2 * Up))
-        var = [r, *U.values()]
-        inv_r = sp.simplify(field[0].subs(r, 0)) == 0
-        inv_U = all(sp.simplify(f.subs({u: 0 for u in U.values()})) == 0 for f in field[1:])
-        J = sp.Matrix(field).jacobian(var).subs({v: 0 for v in var})
-        unstable = [vec for val, m, vecs in J.eigenvects() if val == R(4, 3) for vec in vecs]
-        stable = [vec for val, m, vecs in J.eigenvects() if val == R(-4, 3) for vec in vecs]
-        ok = (inv_r and inv_U and len(unstable) == 1 and all(c == 0 for c in unstable[0][1:])
-              and len(stable) == len(U) and all(v[0] == 0 for v in stable))
-        ok_all &= ok
-check("large-|x| charts: r=0 and U=0 invariant; unstable direction is the r axis, stable space in r=0 (16 charts)", ok_all)
-
 # ---------------------------------------------------------------- 2. weighted charts
 eps, X = sp.symbols("epsilon X")
 
@@ -102,9 +61,9 @@ ES.append((("r", "L"), "r", {"Y_L": 1}))
 ES.append((("r", "L"), "L", {"Y_r": 1}))
 for val in (0, R(1, 2), 1, 3):
     ES.append((("m", "r", "L"), "m", {"Y_r": val, "Y_L": val + R(1, 2)}))
-    ES.append((("m", "r", "L"), "r", {"Y_m": val, "Y_L": val / 2 + 1}))
+    ES.append((("m", "r", "L"), "r", {"Y_m": val, "Y_L": val * R(1, 2) + 1}))
 for val in (0, R(1, 2), 1, 2):
-    ES.append((("m", "r", "L"), "L", {"Y_m": val, "Y_r": 1 - val / 2}))
+    ES.append((("m", "r", "L"), "L", {"Y_m": val, "Y_r": 1 - val * R(1, 2)}))
 
 ok_all = True
 for labels, J, point in ES:
@@ -119,6 +78,9 @@ for labels, J, point in ES:
     n_neg = sum(len(v) for _, v in neg)
     n_pos = sum(len(v) for _, v in pos)
     transverse = all(vec[0] != 0 for _, vecs in neg + pos for vec in vecs)
+    # Zero eigenvalues have one fewer independent eigenvector than their multiplicity.
+    assert Jm.eigenvals()[0] == len(labels)
+    assert len(Jm.nullspace()) == len(labels)-1
     ok = at_eq and n_neg == 1 and n_pos == 1 and transverse
     ok_all &= ok
     if not ok:
@@ -161,7 +123,7 @@ kB_eV = 8.617333262e-5
 T_MeV = 2.7255 * kB_eV * np.exp(20) * 1e-6
 check("constant-dilaton reference: T(N=-20) about 0.11 MeV", abs(T_MeV - 0.114) < 0.002, f"{T_MeV:.4f} MeV")
 
-# ---------------------------------------------------------------- 7. second-round statements (Sects. 7.3, 9)
+# ---------------------------------------------------------------- 7. minima and suppression (Sects. 7.3 and 7.4)
 import mpmath as mp
 mp.mp.dps = 40
 REF = (mp.mpf("1e-4"), mp.mpf("0.3"), mp.mpf("0.6999"))
@@ -200,7 +162,7 @@ for label, x0q, B0q, target in (("x0 = 0", mp.mpf(0), mp.mpf("0.7"), "-0.2390287
           f"{mp.nstr(far, 10)}, {mp.nstr(x_far, 10)}")
 g = lambda L: fm * mp.e**(3 * L) - fr * mp.e**(2 * L) - fL * mp.e**(6 * L)
 Lstar = mp.findroot(lambda L: mp.diff(g, L), mp.log((fm / (2 * fL))**(mp.mpf(1) / 3)))
-check("Omega_m^E > 1/2 somewhere iff S0/B0 < max_u(...) = 7.56e19 (scale fm^2/(4 fL) = 7.57e19)",
+check("Omega_m^E > 1/2 somewhere iff S0/B0 < sup_y(...) = 7.56e19 (scale fm^2/(4 fL) = 7.57e19)",
       abs(g(Lstar) / mp.mpf("7.5586e19") - 1) < 1e-3 and abs(fm**2 / (4 * fL) / mp.mpf("7.567e19") - 1) < 1e-3,
       f"{mp.nstr(g(Lstar), 5)} vs {mp.nstr(fm**2 / (4 * fL), 5)}")
 
