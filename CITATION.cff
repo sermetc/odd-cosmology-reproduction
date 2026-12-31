@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+type: software
+title: "Reproduction code for “Global dynamics of flat and open universes in O(D,D)-complete cosmology”"
+message: "If you use this software, please cite this version."
+authors:
+  - given-names: Sermet
+    family-names: Çağan
+version: "1.0.5"
+license: MIT
+repository-code: "https://github.com/sermetc/odd-cosmology-reproduction"
+abstract: >-
+  This software reproduces Figures 1–2 and Tables 4–5 of the accompanying
+  study of flat and open universes in O(D,D)-complete cosmology. It classifies
+  finite and boundary equilibria, integrates cosmological trajectories and
+  checks how solutions continue through zero expansion. The repository includes
+  seven verification scripts and an interactive trajectory explorer.
+keywords:
+  - cosmology
+  - dynamical systems
+  - symbolic computation
+  - numerical integration
