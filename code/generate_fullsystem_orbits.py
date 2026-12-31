@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Figure 2, its numerical data, and the flat-orbit diagnostics."""
+"""Generate the flat-universe trajectories, diagnostics and plots for Figure 2."""
 
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Reproduce Figures 1–2 and Tables 4–5 for flat and open O(D,D) cosmology.
 PYTHON ?= python3
 CODE = code
 ORBIT = $(CODE)/generate_fullsystem_orbits.py

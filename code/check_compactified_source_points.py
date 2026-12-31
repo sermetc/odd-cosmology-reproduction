@@ -1,4 +1,4 @@
-"""Symbolic checks for the complete compactified-source audit.
+"""Classify boundary equilibria in the weighted charts of Section 6.
 
 Besides the weighted large-velocity charts, this checker constructs the full
 weighted-density vector field for every dominant density in every approved

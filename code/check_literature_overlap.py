@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Exact checks behind the comparison with earlier analyses in Sect. 8 of
-main.tex.
+"""Verify the comparisons with earlier cosmological solutions in Section 8.
 
 1. The flux-free open vacuum solution of Lee et al. (arXiv:2308.07149),
    written as x(u) = sigma*sqrt(3)/(sigma*sqrt(3) + cosh 2u), solves the base

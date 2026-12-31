@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the ledger-driven tables of the equilibrium classification.
-
-Read the two local classification ledgers and write both manuscript tables.
-"""
+"""Generate Tables 4 and 5 from the finite and boundary equilibrium classifications."""
 
 from __future__ import annotations
 

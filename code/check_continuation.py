@@ -1,5 +1,6 @@
-"""Tests of the flat/open limits and both signs of the dilaton quadrature.
+"""Check H = 0 crossings and asymptotic limits for flat and open universes.
 
+The tests cover both signs of the dilaton quadrature.
 Use H0=1 and phi0=0. Densities are ordered h, m, r, Lambda, k.
 The cosmic-time equations below are evaluated with s as a regular clock.
 """

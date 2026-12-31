@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Phase portraits for the invariant cosmological flow.
-
-Two invariant planes of the system are shown.
+"""Plot the two invariant planes of the cosmological flow in Figure 1.
 
 Panel (a): the base system in the (x, Omega_h) plane.
 Panel (b): the flux-free invariant plane Omega_h = 0 of the generalized

@@ -1,8 +1,8 @@
 # Global dynamics of flat and open universes in O(D,D)-complete cosmology
 
-This repository reproduces Figures 1–2 and Tables 4–5 of Paper I. The scripts classify equilibria, integrate flat-universe trajectories and check how flat and open solutions continue through zero expansion. The [interactive explorer](#interactive-trajectory-explorer) lets you choose initial conditions and follow individual trajectories.
+This repository contains the calculations behind Figures 1–2 and Tables 4–5. The scripts classify equilibria, integrate flat-universe trajectories and check how flat and open solutions continue through zero expansion. The [interactive explorer](#interactive-trajectory-explorer) lets you choose initial conditions and follow individual trajectories.
 
-The Git tag `v1.0.0` identifies the code for this version of the paper. All inputs are defined in the scripts. No external datasets are required.
+Use [v1.0.1](https://github.com/sermetc/odd-cosmology-reproduction/tree/v1.0.1) to reproduce these results. The scripts define all inputs and require no external datasets.
 
 ## Install
 

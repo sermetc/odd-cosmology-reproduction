@@ -1,4 +1,4 @@
-"""Checks for boundary stability and Einstein-frame histories.
+"""Check the stability of the boundary equilibria in Table 5 and Einstein-frame histories.
 
 1. Weighted large-|x| charts are checked in check_compactified_source_points.py.
 2. Weighted density charts (Eq. 23, dN/dtau = epsilon): every Einstein static boundary

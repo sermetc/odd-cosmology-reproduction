@@ -1,4 +1,4 @@
-"""Checks for the Einstein-frame density and dilaton displacement bounds.
+"""Check bounds on the Einstein-frame matter fraction and dilaton displacement in flat universes.
 
 1. Proposition 1, step (iii): with one ordinary component A and a running
    dilaton, x' = 0 and the density equation give x = (gamma_A + 6)/(4 - beta_A) = 1.

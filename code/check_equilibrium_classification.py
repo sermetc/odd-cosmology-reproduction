@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consistency checks for finite and boundary equilibria.
+"""Check the finite and boundary equilibria in Tables 4 and 5.
 
 This script consolidates the finite-branch, source-point, and compactified
 boundary checks. It tests
