@@ -36,6 +36,9 @@ def curvature_label(omega_k: sp.Expr) -> str:
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Base system")
     x, omega_h = sp.symbols("x Omega_h")
     R = sp.Rational
 
@@ -101,10 +104,10 @@ def main() -> None:
         )
 
     for idx, row in enumerate(rows, start=1):
-        print(f"P{idx}:")
+        report.group(f"P{idx}")
         for key, value in row.items():
-            print(f"  {key}: {value}")
-    print("PASS")
+            report.info(f"{key}: {value}")
+    report.passed("Classification complete")
 
 
 if __name__ == "__main__":

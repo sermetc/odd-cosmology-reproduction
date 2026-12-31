@@ -64,6 +64,9 @@ def acceleration_transition(omega_r0: float, omega_m0: float, omega_l0: float) -
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("GR reference trajectory")
     omega_r0 = 1.0e-4
     omega_m0 = 0.3
     omega_l0 = 1.0 - omega_r0 - omega_m0
@@ -118,13 +121,15 @@ def main() -> None:
     }
 
     JSON_OUTPUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"radiation-matter equality N = {equality_rm:.8f}")
-    print(f"matter-w=-1 equality N = {equality_ml:.8f}")
-    print(f"acceleration transition N = {acceleration_N:.8f}")
-    print(f"matter peak Omega_m = {matter_peak['Omega_m']:.8f} at N = {matter_peak['N']:.6f}")
-    print(f"maximum autonomous residual = {max_residual:.3e}")
-    print(f"wrote {JSON_OUTPUT.relative_to(ROOT)}")
-    print("PASS")
+    report.table(("Event", "N"), [
+        ("Radiation-matter equality", f"{equality_rm:.8f}"),
+        ("Matter-vacuum equality", f"{equality_ml:.8f}"),
+        ("Acceleration transition", f"{acceleration_N:.8f}"),
+        ("Peak matter fraction", f"{matter_peak['N']:.6f}"),
+    ])
+    report.info(f"Peak Omega_m = {matter_peak['Omega_m']:.8f}")
+    report.info(f"Maximum autonomous residual = {max_residual:.3e}")
+    report.written(JSON_OUTPUT.relative_to(ROOT))
 
 
 if __name__ == "__main__":

@@ -122,6 +122,9 @@ def count_sources(rows: list[dict[str, object]]) -> tuple[int, int]:
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Finite and boundary equilibria")
     finite_ledger = finite_certificate.build_ledger()
     assert finite_ledger["totals"]["raw_solver_branches"] == 68
     assert finite_ledger["totals"]["canonical_physical_sets"] == 40
@@ -160,8 +163,7 @@ def main() -> None:
         "m+r+Lambda": 7,
     }
 
-    print("Finite-branch classification")
-    print("inventory raw physical_sets physical_sources negative_flux_sources")
+    summary = []
     for name, rows in inventories.items():
         raw_count = expected_raw_counts[name]
         physical_rows = [row for row in rows if physical_status(row) or row.get("physical") is True]
@@ -171,10 +173,11 @@ def main() -> None:
         assert negative_flux_source_count >= 1, name
         for row in physical_rows:
             assert omega_h_value(row) == 0, (name, row)
-        print(
-            f"{name} {raw_count} {len(physical_rows)} "
-            f"{physical_source_count} {negative_flux_source_count}"
-        )
+        summary.append((name, raw_count, len(physical_rows), physical_source_count,
+                        negative_flux_source_count))
+    report.table(("Inventory", "Raw", "Physical sets", "Physical sources", "Neg. flux sources"),
+                 summary)
+    report.group("Coverage and coexistence")
 
     # Dust+radiation coexistence line has no nonnegative simultaneous domain.
     omega_m = sp.symbols("Omega_m", real=True)
@@ -195,11 +198,10 @@ def main() -> None:
     assert compactified_ledger["totals"]["regular_physical_weighted_chart_sets"] == 7
     assert compactified_ledger["totals"]["physical_hyperbolic_sources"] == 0
 
-    print("finite solver-to-ledger coverage: PASS")
-    print("m+r coexistence nonnegative-domain check: PASS")
-    print("Lambda coexistence family checks: PASS")
-    print("weighted charts (16 large-velocity and 20 density charts): PASS")
-    print("PASS")
+    report.passed("Finite solver-to-ledger coverage")
+    report.passed("Nonnegative domain for m+r coexistence")
+    report.passed("Lambda coexistence families")
+    report.passed("Weighted charts", "16 large-velocity, 20 density")
 
 
 if __name__ == "__main__":

@@ -368,14 +368,19 @@ def build_compactified_ledger():
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Boundary equilibria")
     ledger = build_compactified_ledger()
     JSON_OUTPUT.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
-    print("complete_weighted_density_charts =", ledger["totals"]["weighted_density_charts"])
-    print("regular_physical_weighted_chart_sets =", ledger["totals"]["regular_physical_weighted_chart_sets"])
-    print("physical_hyperbolic_sources =", ledger["totals"]["physical_hyperbolic_sources"])
-    print(f"wrote {JSON_OUTPUT.relative_to(ROOT)}")
-
-    print("PASS")
+    totals = ledger["totals"]
+    report.table(("Boundary analysis", "Count"), [
+        ("Large-velocity charts", totals["large_x_directional_charts"]),
+        ("Density charts", totals["weighted_density_charts"]),
+        ("Boundary representatives", totals["regular_physical_weighted_chart_sets"]),
+        ("Physical hyperbolic sources", totals["physical_hyperbolic_sources"]),
+    ])
+    report.written(JSON_OUTPUT.relative_to(ROOT))
 
 
 if __name__ == "__main__":

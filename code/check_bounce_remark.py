@@ -13,11 +13,14 @@ main.tex.
 """
 import sympy as sp
 
+import run_output as report
+
+report.heading("Crossing H = 0")
 FAIL = []
 
 
 def check(name, ok):
-    print(("PASS " if ok else "FAIL ") + name)
+    report.outcome(ok, name)
     if not ok:
         FAIL.append(name)
 
@@ -60,4 +63,3 @@ check("6F = h^2/(2 a^6) for F = h^2/(12 a^6)",
 
 if FAIL:
     raise SystemExit(f"{len(FAIL)} check(s) failed")
-print("All Remark 2 checks passed.")

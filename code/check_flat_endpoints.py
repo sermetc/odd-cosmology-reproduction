@@ -9,6 +9,8 @@ import numpy as np
 import sympy as sp
 from scipy.integrate import solve_ivp
 
+import run_output as report
+
 
 def check_identities():
     x, h, m, r, vacuum, w = sp.symbols("x h m r vacuum w")
@@ -81,11 +83,14 @@ def check_figure_histories():
         dust_error = np.max(np.abs(dust - histories[name]["Omega_m"]))
         fraction_error = np.max(np.abs(ordinary_fraction - histories["f_m"]))
         assert max(dust_error, fraction_error) < 1e-9, (name, dust_error, fraction_error)
-        print(f"{name}: maximum dust and fractional discrepancies {dust_error:.3g}, {fraction_error:.3g}")
+        report.passed(name.replace("_", " ").capitalize(),
+                      f"max dust error {dust_error:.3g}, fraction error {fraction_error:.3g}")
 
 
 def main():
+    report.heading("Flat-sheet endpoints")
     check_identities()
+    report.passed("All four symbolic residuals vanish")
     check_figure_histories()
     x_minus, x_plus = (3 - sqrt(3)) / 2, (3 + sqrt(3)) / 2
     # Ordering throughout is flux, dust, radiation, and the w=-1 fluid.
@@ -109,14 +114,16 @@ def main():
                 counts[sheet] += 1
                 worst[sheet] = max(worst[sheet], distance)
     assert counts == {-1: 96, 1: 32}
-    print("All four symbolic residuals vanish.")
-    print("Counts and largest endpoint coordinate errors at N=12:", dict(counts), worst)
+    report.group("Endpoints at N = 12")
+    for sheet, label in ((-1, "Lower"), (1, "Upper")):
+        report.passed(f"{label} sheet   {counts[sheet]} trajectories",
+                      f"max coordinate error {worst[sheet]:.3e}")
     for initial, endpoint in (([0.3, 0.2, 0.4, 0], [0, 0, 1, 0, 0]),
                               ([0.3, 0, 0.4, 0], [0, 0, 0, 1, 0]),
                               ([0.3, 0, 0, 0], [x_minus, 0, 0, 0, 0])):
         result = integrate(-1, np.array(initial), end=40.)
         assert max(abs(result - endpoint)) < 1e-9, (initial, result)
-    print("Dust, radiation and ordinary-vacuum lower-sheet faces passed.")
+    report.passed("Dust, radiation and ordinary-vacuum lower-sheet faces")
 
 
 if __name__ == "__main__":

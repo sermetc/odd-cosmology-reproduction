@@ -113,6 +113,9 @@ def classify_component(label: str, w: sp.Expr, lam: sp.Expr):
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Single extensions")
     components = [
         ("m", sp.Integer(0), sp.Integer(1)),
         ("r", R(1, 3), sp.Integer(0)),
@@ -121,9 +124,9 @@ def main() -> None:
     for label, w, lam in components:
         rows = classify_component(label, w, lam)
         assert len(rows) == 7
-        print(f"[{label}] w={w}, lambda={lam}")
+        report.group(f"{label}    w = {w}, lambda = {lam}")
         for idx, row in enumerate(rows, start=1):
-            print(f"{label.upper()}{idx}:")
+            report.info(f"{label.upper()}{idx}")
             for key in [
                 "x",
                 "Omega_h",
@@ -135,8 +138,8 @@ def main() -> None:
                 "stability",
                 "status",
             ]:
-                print(f"  {key}: {row[key]}")
-    print("PASS")
+                report.info(f"  {key}: {row[key]}")
+    report.passed("Classification complete")
 
 
 if __name__ == "__main__":

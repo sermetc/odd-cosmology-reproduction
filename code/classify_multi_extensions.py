@@ -237,6 +237,9 @@ def expected_raw_solution_counts() -> dict[str, int]:
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Multiple extensions")
     inventory_labels = {
         "m+r": ("m", "r"),
         "m+Lambda": ("m", "Lambda"),
@@ -248,19 +251,19 @@ def main() -> None:
         variables, equations, _, _ = system_for(labels)
         raw_solutions = sp.solve(equations, variables, dict=True)
         assert len(raw_solutions) == expected_raw_solution_counts()[inventory]
-        print(f"[{inventory}] raw solve branches: {len(raw_solutions)}")
+        report.group(f"{inventory}    {len(raw_solutions)} raw branches")
         for fixed_set in all_fixed_sets[inventory]:
             row = classify(fixed_set, labels)
-            print(f"{row['id']}:")
-            print(f"  variables: {row['variables']}")
-            print(f"  parameters: {row['parameters']}")
-            print(f"  Omega_k: {row['Omega_k']}")
-            print(f"  curvature: {row['curvature']}")
-            print(f"  q: {row['q']}")
-            print(f"  eigenvalues: {row['eigenvalues']}")
-            print(f"  stability: {row['stability']}")
-            print(f"  status: {row['status']}")
-    print("PASS")
+            report.info(str(row["id"]))
+            report.info(f"  variables: {row['variables']}")
+            report.info(f"  parameters: {row['parameters']}")
+            report.info(f"  Omega_k: {row['Omega_k']}")
+            report.info(f"  curvature: {row['curvature']}")
+            report.info(f"  q: {row['q']}")
+            report.info(f"  eigenvalues: {row['eigenvalues']}")
+            report.info(f"  stability: {row['stability']}")
+            report.info(f"  status: {row['status']}")
+    report.passed("Classification complete")
 
 
 if __name__ == "__main__":

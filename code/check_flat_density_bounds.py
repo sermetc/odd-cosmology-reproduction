@@ -15,22 +15,26 @@ import numpy as np
 import sympy as sp
 from scipy.integrate import solve_ivp
 
+import run_output as report
+
 mp.mp.dps = 40
+report.heading("Flat-universe density bounds")
 FAIL = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail else ""))
+    report.outcome(ok, name, detail)
     if not ok:
         FAIL.append(name)
 
 
+report.group("Constraints and density ratios")
 # 1. x dichotomy in Proposition 1, step (iii)
 x, Hn = sp.symbols("x Hn")
 for name, (gamma, beta) in {"m": (-3, 1), "r": (-4, 2), "L": (0, -2)}.items():
     sol = sp.solve([sp.Eq(2 * Hn, gamma + beta * x), sp.Eq(-3 * x + 2 * x**2, x * Hn)], [x, Hn], dict=True)
     xs = sorted({s[x] for s in sol})
-    check(f"single component {name}: x in {{0, 1}}", xs == [0, 1], str(xs))
+    check(f"Single component {name}", xs == [0, 1], "roots x = " + ", ".join(map(str, xs)))
 
 # 2. Einstein-frame density parameters
 X, Oh, Om, Or, OL = sp.symbols("x Omega_h Omega_m Omega_r Omega_L")
@@ -55,7 +59,8 @@ REF = (mp.mpf("1e-4"), mp.mpf("0.3"), mp.mpf("0.6999"))
 N0 = -20
 w = [REF[0] * mp.e**(-4 * N0), REF[1] * mp.e**(-3 * N0), REF[2]]
 fr, fm, fL = [v / sum(w) for v in w]
-print(f"GR fractions at N0=-20: f_r={mp.nstr(fr, 8)}, f_m={mp.nstr(fm, 6)}, f_L={mp.nstr(fL, 6)}")
+report.group("Near-edge history")
+report.info(f"GR fractions at N0=-20: f_r={mp.nstr(fr, 8)}, f_m={mp.nstr(fm, 6)}, f_L={mp.nstr(fL, 6)}")
 
 
 def D(s, S0, B0):
@@ -94,6 +99,7 @@ check("near edge: Delta phi_inf = 37.67", abs(dphi_edge - 37.67) < 0.01, f"{dphi
 check("near edge: coupling grows by about 2.3e16", abs(np.exp(dphi_edge) / 2.3e16 - 1) < 0.05,
       f"{np.exp(dphi_edge):.3g}")
 
+report.group("Initial velocity x0 = 0 and past crossings")
 # x0 = 0 history (flux 0.3): reduced flat system in N with GR-shifted fractions
 def gr_frac(n):
     ww = np.array([1e-4 * np.exp(-4 * n), 0.3 * np.exp(-3 * n), 0.6999])
@@ -145,13 +151,14 @@ for label, x_init, budget, target in (("x0 = 0", 0.0, 0.7, -0.239),
     Nc = back.t_events[0][0] + 20.0
     check(f"{label} history: H = 0 at N - N0 = {target}", abs(Nc - target) < 2e-3, f"{Nc:.4f}, x -> {back.y_events[0][0][0]:.3g}")
 
+report.group("Zero-flux displacement bounds")
 # 3. Eq. (41): sandwich bound and limiting constant (zero flux)
 J = lambda a: mp.log((mp.sqrt(1 + a) + 1)**2 / a) / 6   # = (1/6) ln[(sqrt(1+a)+1)/(sqrt(1+a)-1)]
 a = mp.mpf("0.37")
 check("J(alpha) closed form", abs(mp.quad(lambda s: 1 / mp.sqrt(1 + a * mp.e**(6 * s)), [0, mp.inf]) - J(a)) < 1e-25)
 xm = (3 - mp.sqrt(3)) / 2
 const = mp.sqrt(3) / 6 * mp.log((2 * mp.sqrt(3) - 3) / fL)
-print(f"limiting remainder (sqrt3/6) ln[(2 sqrt3 - 3)/f_L0] = {mp.nstr(const, 6)}")
+report.info(f"Limiting remainder (sqrt3/6) ln[(2 sqrt3 - 3)/f_L0] = {mp.nstr(const, 6)}")
 for L in (20, 40, 60, 100, 200):
     dd = mp.e**(-L)
     xx0 = xm - dd
@@ -167,4 +174,3 @@ for L in (20, 40, 60, 100, 200):
 
 if FAIL:
     raise SystemExit(f"{len(FAIL)} check(s) failed")
-print("All flat density bound checks passed.")

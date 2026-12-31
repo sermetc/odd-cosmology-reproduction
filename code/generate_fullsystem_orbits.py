@@ -66,6 +66,9 @@ def decay_slope(N, y, lo=-18.0, hi=-13.0):
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Figure 2  /  Flat-universe trajectories")
     style = PAPER_DIR / "paper.mplstyle"
     if style.exists():
         plt.style.use(style)
@@ -84,6 +87,10 @@ def main() -> None:
             res = Orbit(x0, h0).outcome()
             scan["upper_sheet"][res] = scan["upper_sheet"].get(res, 0) + 1
             assert res == "V+", (x0, h0, res)
+
+    for sheet, results in scan.items():
+        report.passed(sheet.replace("_", " ").capitalize() + "   " +
+                      ", ".join(f"{count} trajectories to {end}" for end, count in results.items()))
 
     # 2. Representative orbits, convergence and full-system cross-check.
     cases = [
@@ -116,6 +123,7 @@ def main() -> None:
     slope_h = decay_slope(weak_flux.N, weak_flux.h)
     assert abs(slope_x + 1) < 0.05 and abs(slope_h + 2) < 0.05, (slope_x, slope_h)
 
+    report.info("Sampling the four displacement curves near the sheet edge...")
     # 4. Net dilaton change versus x0, near-edge law and saturation.
     shift_curves = []
     for h0, color, ls in ((0.0, "#202124", "-"), (0.3, "#4D4D4D", (0, (5, 2))),
@@ -287,17 +295,19 @@ def main() -> None:
         "integrator": "scipy DOP853, rtol=1e-11, atol=1e-12, max_step=0.05. Delta phi stable to 1e-6 under rtol=1e-9.",
     }
     JSON_OUTPUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print("sheet scan:", scan)
-    print(f"decay slopes: x {slope_x:.3f} (R4: -1), Omega_h {slope_h:.3f} (R4: -2)")
-    print(f"near-edge slope {edge_slope_fit:.4f} (sqrt(3)/2 = {EDGE_SLOPE:.4f})")
-    print("saturation:", {k: round(v, 3) for k, v in saturation.items()})
-    print(f"full-system cross-check: max|dx| = {worst_x:.2e}, max|fractions - GR(N - phi)| = {worst_fraction:.2e}, "
-          f"max|Omega_k| = {worst_constraint:.2e}")
-    for o in orbits:
-        print(f"{o['label']}: outcome {o['outcome']}, Delta phi = {o['delta_phi']:.4f}")
-    print(f"wrote {PDF_OUTPUT.relative_to(ROOT)}")
-    print(f"wrote {JSON_OUTPUT.relative_to(ROOT)}")
-    print("PASS")
+    report.group("Representative trajectories")
+    report.table(("Initial state", "Endpoint", "Delta phi"), [
+        ("GR reference" if o["label"] == "GR reference" else
+         f"x0 = {o['x0']:g}, Omega_h0 = {o['h0']:g}", o["outcome"], f"{o['delta_phi']:.4f}")
+        for o in orbits
+    ])
+    report.group("Numerical diagnostics")
+    report.info(f"Decay slopes at R4    x = {slope_x:.3f} (-1), Omega_h = {slope_h:.3f} (-2)")
+    report.info(f"Near-edge slope       {edge_slope_fit:.4f} (sqrt(3)/2 = {EDGE_SLOPE:.4f})")
+    report.info("Saturation at x0      " + ", ".join(f"{k}: {v:.3f}" for k, v in saturation.items()))
+    report.info(f"Max |dx| = {worst_x:.2e}    Max |Omega_k| = {worst_constraint:.2e}")
+    report.info(f"Max |fractions - GR(N - phi)| = {worst_fraction:.2e}")
+    report.written(PDF_OUTPUT.relative_to(ROOT), JSON_OUTPUT.relative_to(ROOT))
 
 
 if __name__ == "__main__":

@@ -352,15 +352,19 @@ def build_ledger() -> dict[str, Any]:
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Finite equilibria")
     ledger = build_ledger()
     JSON_OUTPUT.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
-    for item in ledger["inventories"]:
-        print(
-            f"{item['inventory']}: raw={item['raw_branch_count']} "
-            f"physical_sets={item['canonical_physical_set_count']} mapped=PASS"
-        )
-    print(f"wrote {JSON_OUTPUT.relative_to(ROOT)}")
-    print("PASS")
+    report.table(("Configuration", "Branches", "Physical sets"), [
+        (row["inventory"], row["raw_branch_count"], row["canonical_physical_set_count"])
+        for row in ledger["inventories"]
+    ])
+    totals = ledger["totals"]
+    report.passed(f"Mapped {totals['raw_solver_branches']} branches to "
+                  f"{totals['canonical_physical_sets']} physical sets")
+    report.written(JSON_OUTPUT.relative_to(ROOT))
 
 
 if __name__ == "__main__":

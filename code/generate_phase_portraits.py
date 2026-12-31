@@ -104,6 +104,9 @@ def flat_curve(ax, xlim, ylim, label_x, label_side):
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Figure 1  /  Phase portraits")
     style = PAPER_DIR / "paper.mplstyle"
     if style.exists():
         plt.style.use(style)
@@ -201,11 +204,10 @@ def main() -> None:
     fig.savefig(PDF_OUTPUT)
     plt.close(fig)
     assert PDF_OUTPUT.exists() and PDF_OUTPUT.stat().st_size > 0
-    print("base types:", base_types)
-    print("excluded root (1,-1/3):", excluded_type, excluded_eigs)
-    print("Lambda-plane types:", lam_types)
-    print(f"wrote {PDF_OUTPUT.relative_to(ROOT)}")
-    print("PASS")
+    for title, types in (("Flux plane", base_types), ("Vacuum plane", lam_types)):
+        report.info(title + "    " + ", ".join(f"{key} {value}" for key, value in types.items()))
+    report.info(f"Excluded root (1, -1/3)    {excluded_type} {excluded_eigs}")
+    report.written(PDF_OUTPUT.relative_to(ROOT))
 
 
 if __name__ == "__main__":

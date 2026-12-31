@@ -17,11 +17,14 @@
 """
 import sympy as sp
 
+import run_output as report
+
+report.heading("Comparison with earlier solutions")
 FAIL = []
 
 
 def check(name, ok):
-    print(("PASS " if ok else "FAIL ") + name)
+    report.outcome(ok, name)
     if not ok:
         FAIL.append(name)
 
@@ -46,28 +49,30 @@ def system(components):
 # 1. Lee et al. flux-free solution as an orbit of the base system.
 base, Hn_base = system({})
 for sigma in (1, -1):
+    report.group(f"Flux-free solution    sigma = {sigma:+d}")
     s = sigma * R3
     phi = s / 2 * sp.log(sp.tanh(u))
     lna = s / 2 * sp.log(sp.tanh(u)) + sp.log(sp.sinh(2 * u)) / 2
     dlna = sp.simplify(sp.diff(lna, u))
     xu = sp.simplify(sp.diff(phi, u) / dlna)
-    check(f"sigma={sigma:+d}: x(u) = sigma*sqrt3/(sigma*sqrt3 + cosh 2u)",
+    check("x(u) = sigma*sqrt3/(sigma*sqrt3 + cosh 2u)",
           sp.simplify((xu - s / (s + sp.cosh(2 * u))).rewrite(sp.exp)) == 0)
     resid = sp.diff(xu, u) / dlna - base[x].subs({x: xu, Oh: 0})
-    check(f"sigma={sigma:+d}: solves the base system with Omega_h = 0",
+    check("Solves the base system with Omega_h = 0",
           sp.simplify(resid.rewrite(sp.exp)) == 0)
-    check(f"sigma={sigma:+d}: x -> 0 (Milne B1) as u -> oo",
+    check("x -> 0 (Milne B1) as u -> oo",
           sp.limit(xu, u, sp.oo) == 0)
     if sigma == 1:
-        check("sigma=+1: x -> x_- = (3 - sqrt3)/2 (vacuum B2) as u -> 0",
+        check("x -> x_- = (3 - sqrt3)/2 (vacuum B2) as u -> 0",
               sp.simplify(sp.limit(xu, u, 0, "+") - (3 - R3) / 2) == 0)
     else:
         u0 = sp.acosh(R3) / 2
-        check("sigma=-1: d ln a/du = 0 (H = 0) at cosh 2u = sqrt3",
+        check("d ln a/du = 0 (H = 0) at cosh 2u = sqrt3",
               sp.simplify(dlna.subs(u, u0)) == 0)
-        check("sigma=-1: x < 0 in the expanding phase (sample u = 1, 2, 5)",
+        check("x < 0 in the expanding phase (sample u = 1, 2, 5)",
               all(xu.subs(u, v).evalf() < 0 for v in (1, 2, 5)))
 
+report.group("Deceleration and the cosmological constant")
 # 2. Deceleration parameter of the base system.
 check("q = 2x - 4/3 x^2 - 4 Omega_h in the base system",
       sp.expand(-1 - Hn_base - (2 * x - sp.Rational(4, 3) * x**2 - 4 * Oh)) == 0)
@@ -109,7 +114,7 @@ for zero_h in (True, False):
                     # an unresolved family with Omega_L != 0 must be inspected
                     unresolved.append(full)
                     continue
-                print("  equilibrium with Omega_L != 0:", full)
+                report.info("Candidate    " + ", ".join(f"{key}={value}" for key, value in full.items()))
                 if all(d >= 0 for d in dens):
                     physical_with_L.append(full)
 check("lambda=2: no fixed family with Omega_L != 0 left unresolved",
@@ -117,6 +122,7 @@ check("lambda=2: no fixed family with Omega_L != 0 left unresolved",
 check("lambda=2: no physical fixed point with Omega_L != 0 (dust, radiation, flux)",
       not physical_with_L)
 
+report.group("Unstable manifold from L1 to L5")
 # 4. L1 unstable manifold in the GR submanifold ends at L5.
 rhsL, HnL = system({"L": (-1, 4, OL)})
 gr = {x: 0, Oh: 0}
@@ -134,4 +140,3 @@ check("L1 unstable eigenvector is along Omega_L",
 
 if FAIL:
     raise SystemExit(f"{len(FAIL)} check(s) failed")
-print("All literature-overlap checks passed.")

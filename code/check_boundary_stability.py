@@ -20,11 +20,14 @@ import numpy as np
 import sympy as sp
 from scipy.integrate import solve_ivp
 
+import run_output as report
+
+report.heading("Boundary stability and Einstein-frame histories")
 FAIL = []
 
 
 def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail else ""))
+    report.outcome(ok, name, detail)
     if not ok:
         FAIL.append(name)
 
@@ -34,6 +37,7 @@ GAMMA_BETA = {"h": (-6, 0), "m": (-3, 1), "r": (-4, 2), "L": (0, -2)}
 C_COEF = {"h": 4, "m": R(-1, 2), "r": -1, "L": 1}
 
 x, H = sp.symbols("x Hn")
+report.group("Weighted charts and closed solutions")
 # ---------------------------------------------------------------- 2. weighted charts
 eps, X = sp.symbols("epsilon X")
 
@@ -84,8 +88,9 @@ for labels, J, point in ES:
     ok = at_eq and n_neg == 1 and n_pos == 1 and transverse
     ok_all &= ok
     if not ok:
-        print("   detail:", labels, J, point, at_eq, n_neg, n_pos, transverse)
-check("weighted charts: every Table 5 equilibrium has one stable and one unstable direction, both transverse to epsilon=0",
+        report.info(f"Chart {labels}, J={J}, point={point}, at_eq={at_eq}, "
+                    f"negative={n_neg}, positive={n_pos}, transverse={transverse}")
+check("Table 5 equilibria have one stable and one unstable direction, both transverse to epsilon=0",
       ok_all, f"{len(ES)} sampled equilibria")
 
 # ---------------------------------------------------------------- 3. closed dust + vacuum example
@@ -97,32 +102,36 @@ yend = sol.y[0, -1]
 N_end = np.log(yend / y0)
 eps_end = Hf(yend) / np.sqrt(C)              # epsilon = H / sqrt(K_Lambda), K_Lambda = C
 Ym_end = 2 / yend**3                          # K_m / K_Lambda
-check("closed dust+vacuum: H^2 = C (y-1)^2 (y+2)/y^3 is (1a) with K_L = C, K_m = 2C/y^3, k/a^2 = 3C/y^2",
+check("Closed dust + vacuum satisfies Eq. (1a) with H^2 = C (y-1)^2 (y+2)/y^3",
       sp.simplify(sp.Symbol("C") * (1 + 2 / sp.Symbol("y")**3 - 3 / sp.Symbol("y")**2)
-                  - sp.Symbol("C") * (sp.Symbol("y") - 1)**2 * (sp.Symbol("y") + 2) / sp.Symbol("y")**3) == 0)
-check("closed dust+vacuum: (epsilon, Y_m) -> (0, 2) as t -> infinity while N - N0 -> ln(1/y0)",
+                  - sp.Symbol("C") * (sp.Symbol("y") - 1)**2 * (sp.Symbol("y") + 2) / sp.Symbol("y")**3) == 0,
+      "K_L = C, K_m = 2C/y^3, k/a^2 = 3C/y^2")
+check("As t -> infinity, (epsilon, Y_m) -> (0, 2) and N - N0 -> ln(1/y0)",
       eps_end < 1e-10 and abs(Ym_end - 2) < 1e-9 and abs(N_end - np.log(1 / y0)) < 1e-9,
       f"t=60: epsilon={eps_end:.2e}, Y_m={Ym_end:.12f}, N-N0={N_end:.12f} vs {np.log(1 / y0):.12f}")
 
+report.group("Static solutions and the reference temperature")
 # ---------------------------------------------------------------- 4. Einstein-frame static condition
 Om, Or, OL, Sx = sp.symbols("Omega_m Omega_r Omega_L S")
 static_E = sp.Eq(OL, Om / 2 + Or + 2 * Sx)        # rho+3p = 0: dust 1, radiation 2, stiff 4, vacuum -2
-check("Eq. (18) is the Einstein-frame static condition with S = x^2/3 = 1/3 at x = 1",
+check("Eq. (18) gives the Einstein-frame static condition at x = 1 and S = 1/3",
       sp.simplify(static_E.rhs.subs(Sx, R(1, 3)) - (Om / 2 + Or + R(2, 3))) == 0)
 
 # ---------------------------------------------------------------- 5. 2024 curved Jacobian at C1
 B = sp.Matrix([[4, 3], [-4, -4]])
 vecs = {val: vs[0] for val, m, vs in B.eigenvects()}
 grad = sp.Matrix([2, 1])     # gradient of Omega^2 + 2x - 2x^2/3 + Omega_k - 1 in (x, Omega_k) at C1
-check("2024 C1: eigenvalue -2 tangent to the constraint (delta Omega_k = -2 delta x), +2 transverse",
+check("C1 (2024) has eigenvalues -2 along the constraint and +2 transverse to it",
       set(vecs) == {-2, 2} and (grad.T * vecs[-2])[0] == 0 and (grad.T * vecs[2])[0] != 0
-      and vecs[-2][1] / vecs[-2][0] == -2, f"v(-2)={list(vecs[-2])}, v(+2)={list(vecs[2])}")
+      and vecs[-2][1] / vecs[-2][0] == -2,
+      f"delta Omega_k = -2 delta x, v(-2)={list(vecs[-2])}, v(+2)={list(vecs[2])}")
 
 # ---------------------------------------------------------------- 6. temperature at N = -20
 kB_eV = 8.617333262e-5
 T_MeV = 2.7255 * kB_eV * np.exp(20) * 1e-6
 check("constant-dilaton reference: T(N=-20) about 0.11 MeV", abs(T_MeV - 0.114) < 0.002, f"{T_MeV:.4f} MeV")
 
+report.group("Expansion minima and matter suppression")
 # ---------------------------------------------------------------- 7. minima and suppression (Sects. 7.3 and 7.4)
 import mpmath as mp
 mp.mp.dps = 40
@@ -168,4 +177,3 @@ check("Omega_m^E > 1/2 somewhere iff S0/B0 < sup_y(...) = 7.56e19 (scale fm^2/(4
 
 if FAIL:
     raise SystemExit(f"{len(FAIL)} check(s) failed")
-print("All boundary stability checks passed.")

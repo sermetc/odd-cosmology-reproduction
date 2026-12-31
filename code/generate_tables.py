@@ -238,15 +238,16 @@ def render_compactified_summary(ledger: dict) -> str:
 
 
 def main() -> None:
+    import run_output as report
+
+    report.heading("Tables 4 and 5  /  Equilibrium classification")
     finite = load_json(FINITE_LEDGER)
     boundary = load_json(BOUNDARY_LEDGER)
     assert finite["verdict"] == "PASS"
     assert boundary["verdict"].startswith("PASS")
     TEX_OUTPUT.write_text(render(finite, boundary), encoding="utf-8")
     BOUNDARY_TEX_OUTPUT.write_text(render_compactified_summary(boundary), encoding="utf-8")
-    print(f"wrote {TEX_OUTPUT.relative_to(ROOT)}")
-    print(f"wrote {BOUNDARY_TEX_OUTPUT.relative_to(ROOT)}")
-    print("PASS")
+    report.written(TEX_OUTPUT.relative_to(ROOT), BOUNDARY_TEX_OUTPUT.relative_to(ROOT))
 
 
 if __name__ == "__main__":

@@ -94,7 +94,11 @@ def check_case(sheet, dens, crosses, future):
 
 
 if __name__ == "__main__":
+    import run_output as report
+
+    report.heading("Continuation through zero expansion")
     curvature_identity()
+    report.passed("Curvature identity")
     cases = [
         (1, [.3,.2,.1,.2,.2], True, "L5"),
         (1, [.3,.2,.1,0.,.4], True, "Milne"),
@@ -111,11 +115,11 @@ if __name__ == "__main__":
     ]
     for data in cases:
         check_case(*data)
-    print(f"Curvature identities, signed quadrature, past crossings and limits passed ({len(cases)} cases).")
+    report.passed("Signed quadrature, past crossings and limits", f"{len(cases)} cases")
     fractions = gr_fractions(-20.)
     for L, expected in ((50, .3643), (55, .2968)):
         def shift(y):
             return flux_free_displacement(y, fractions)
         slope = (shift(L+.01)-shift(L-.01))/.02
         assert abs(slope-expected) < 5e-5, slope
-        print(f"Local slope at log(1/d)={L}: {slope:.7f}")
+        report.passed(f"Local slope at log(1/d) = {L}", f"{slope:.7f}")

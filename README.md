@@ -2,7 +2,7 @@
 
 This repository contains the calculations behind Figures 1–2 and Tables 4–5. The scripts classify equilibria, integrate flat-universe trajectories and check how flat and open solutions continue through zero expansion. The [interactive explorer](#interactive-trajectory-explorer) lets you choose initial conditions and follow individual trajectories.
 
-Use [v1.0.1](https://github.com/sermetc/odd-cosmology-reproduction/tree/v1.0.1) to reproduce these results. The scripts define all inputs and require no external datasets.
+Use [v1.0.2](https://github.com/sermetc/odd-cosmology-reproduction/tree/v1.0.2) to reproduce these results. The scripts define all inputs and require no external datasets.
 
 ## Install
 
@@ -42,6 +42,8 @@ make PYTHON=python verify
 ```
 
 The first command generates four JSON files, two LaTeX tables and two PDF figures. The second runs seven verification scripts. Keep Python assertions enabled. To regenerate all outputs after changing parameters, run `make -B PYTHON=python all` and repeat verification.
+
+Each verification step has a numbered heading. A ✓ marks a successful check. If a script fails, verification stops and a ✗ identifies the script. Set `NO_COLOR=1` to disable terminal colors. Redirected logs omit color codes automatically.
 
 The final script, [check_continuation.py](code/check_continuation.py), checks curvature identities and 12 cases covering both signs of the Einstein-frame expansion rate, crossings of `H = 0` and asymptotic limits. It also checks the local slopes at `log(1/d) = 50` and `55`. Run it separately with `python code/check_continuation.py`.
 
